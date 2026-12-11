@@ -15,7 +15,7 @@
 
   var NAV = [
     ['dashboard', 'Dashboard'],
-    ['basecamp', 'Basecamp / spot'],
+    ['basecamp', 'Spot Cukur'],
     ['periode', 'Periode & hari cukur'],
     ['paket', 'Paket cukur'],
     ['saldo', 'Saldo'],
@@ -79,7 +79,7 @@
 
   $$('[data-logout]').forEach(function (b) {
     b.onclick = function () {
-      adm('logout').catch(function () {}).then(logoutLocal);
+      adm('logout').catch(function () { }).then(logoutLocal);
     };
   });
 
@@ -126,13 +126,13 @@
     var f = A.filter, d = A.data;
     view().innerHTML =
       '<div class="filters" id="filters">' +
-        '<label><span class="label">Periode</span><select class="select" name="periode_id">' + opts(d.periode.map(function (p) { return [p.id, p.nama]; }), f.periode_id, 'Semua periode') + '</select></label>' +
-        '<label><span class="label">Basecamp</span><select class="select" name="basecamp_id">' + opts(d.basecamp.map(function (b) { return [b.id, b.nama]; }), f.basecamp_id, 'Semua basecamp') + '</select></label>' +
-        '<label><span class="label">Pembayaran</span><select class="select" name="status_bayar">' + opts([['LUNAS', 'Lunas'], ['BELUM', 'Belum lunas'], ['BATAL', 'Batal']], f.status_bayar, 'Semua') + '</select></label>' +
-        '<label><span class="label">Cukur</span><select class="select" name="status_cukur">' + opts([['SUDAH', 'Sudah dicukur'], ['BELUM', 'Belum dicukur']], f.status_cukur, 'Semua') + '</select></label>' +
-        '<label><span class="label">Order dari</span><input class="input" type="date" name="dari" value="' + esc(f.dari) + '"></label>' +
-        '<label><span class="label">Sampai</span><input class="input" type="date" name="sampai" value="' + esc(f.sampai) + '"></label>' +
-        '<div><button class="btn btn-ghost btn-sm" id="b-reset" type="button">Reset filter</button></div>' +
+      '<label><span class="label">Periode</span><select class="select" name="periode_id">' + opts(d.periode.map(function (p) { return [p.id, p.nama]; }), f.periode_id, 'Semua periode') + '</select></label>' +
+      '<label><span class="label">Spot Cukur</span><select class="select" name="basecamp_id">' + opts(d.basecamp.map(function (b) { return [b.id, b.nama]; }), f.basecamp_id, 'Semua Spot Cukur') + '</select></label>' +
+      '<label><span class="label">Pembayaran</span><select class="select" name="status_bayar">' + opts([['LUNAS', 'Lunas'], ['BELUM', 'Belum lunas'], ['BATAL', 'Batal']], f.status_bayar, 'Semua') + '</select></label>' +
+      '<label><span class="label">Cukur</span><select class="select" name="status_cukur">' + opts([['SUDAH', 'Sudah dicukur'], ['BELUM', 'Belum dicukur']], f.status_cukur, 'Semua') + '</select></label>' +
+      '<label><span class="label">Order dari</span><input class="input" type="date" name="dari" value="' + esc(f.dari) + '"></label>' +
+      '<label><span class="label">Sampai</span><input class="input" type="date" name="sampai" value="' + esc(f.sampai) + '"></label>' +
+      '<div><button class="btn btn-ghost btn-sm" id="b-reset" type="button">Reset filter</button></div>' +
       '</div>' +
       '<div id="dash" class="gap"><div class="skel" style="height:150px"></div></div>';
 
@@ -185,19 +185,19 @@
     };
     box.innerHTML =
       '<div class="stats">' +
-        stat('Total order', s.total, s.batal ? s.batal + ' dibatalkan' : '') +
-        stat('Sudah lunas', s.lunas, s.total ? Math.round(s.lunas / s.total * 100) + '% dari order' : '') +
-        stat('Belum lunas', s.belum, rupiah(s.potensi) + ' belum masuk', s.belum > 0) +
-        stat('Pendapatan', rupiah(s.pendapatan), 'dari order lunas') +
-        stat('Sudah dicukur', s.sudah_cukur) +
-        stat('Belum dicukur', s.belum_cukur) +
-        stat('Saldo kas', rupiah(A.data.saldo), 'semua periode') +
-        stat('Rata-rata / order', rupiah(s.lunas ? s.pendapatan / s.lunas : 0), 'order lunas') +
+      stat('Total order', s.total, s.batal ? s.batal + ' dibatalkan' : '') +
+      stat('Sudah lunas', s.lunas, s.total ? Math.round(s.lunas / s.total * 100) + '% dari order' : '') +
+      stat('Belum lunas', s.belum, rupiah(s.potensi) + ' belum masuk', s.belum > 0) +
+      stat('Pendapatan', rupiah(s.pendapatan), 'dari order lunas') +
+      stat('Sudah dicukur', s.sudah_cukur) +
+      stat('Belum dicukur', s.belum_cukur) +
+      stat('Saldo kas', rupiah(A.data.saldo), 'semua periode') +
+      stat('Rata-rata / order', rupiah(s.lunas ? s.pendapatan / s.lunas : 0), 'order lunas') +
       '</div>' +
-      '<div class="grid2 gap">' + rekap('Per basecamp', r.perBasecamp, true) + rekap('Per paket', r.perPaket, false) + '</div>' +
+      '<div class="grid2 gap">' + rekap('Per Spot Cukur', r.perBasecamp, true) + rekap('Per paket', r.perPaket, false) + '</div>' +
       '<div class="gap"><div class="toolbar"><input class="input" id="q" placeholder="Cari nama, no. WA, no. order" value="' + esc(A.q) + '">' +
-        '<span class="spacer"></span><span class="small muted" id="count"></span></div>' +
-        '<div class="tbl-wrap tall" id="trx-table"></div></div>';
+      '<span class="spacer"></span><span class="small muted" id="count"></span></div>' +
+      '<div class="tbl-wrap tall" id="trx-table"></div></div>';
     $('#q').oninput = function () { A.q = this.value; renderTrxTable(); };
     renderTrxTable();
   }
@@ -297,37 +297,37 @@
       buktiHtml = '<div class="row wrap" style="align-items:flex-start">' +
         (t.bukti_cukur_file_id ? '<img class="thumb" id="d-thumb" alt="Bukti cukur" src="https://drive.google.com/thumbnail?id=' + encodeURIComponent(t.bukti_cukur_file_id) + '&sz=w400">' : '') +
         '<div class="stack" style="flex:1;min-width:200px">' +
-          '<div>' + tagCukur(t.status_cukur) + (t.tanggal_cukur ? ' <span class="small muted">' + esc(tglJam(t.tanggal_cukur)) + '</span>' : '') + '</div>' +
-          '<input type="file" id="d-file" accept="image/*" class="hidden">' +
-          '<button class="btn btn-sm" id="d-upload">' + ICON.photo + (t.bukti_cukur_file_id ? 'Ganti foto' : 'Upload foto bukti cukur') + '</button>' +
-          '<p class="hint" id="d-upload-msg">Foto dikecilkan otomatis sebelum dikirim. Setelah upload, status jadi sudah dicukur.</p>' +
+        '<div>' + tagCukur(t.status_cukur) + (t.tanggal_cukur ? ' <span class="small muted">' + esc(tglJam(t.tanggal_cukur)) + '</span>' : '') + '</div>' +
+        '<input type="file" id="d-file" accept="image/*" class="hidden">' +
+        '<button class="btn btn-sm" id="d-upload">' + ICON.photo + (t.bukti_cukur_file_id ? 'Ganti foto' : 'Upload foto bukti cukur') + '</button>' +
+        '<p class="hint" id="d-upload-msg">Foto dikecilkan otomatis sebelum dikirim. Setelah upload, status jadi sudah dicukur.</p>' +
         '</div></div>';
     }
 
     body.innerHTML = notifHtml +
       '<div class="dsec"><div class="row" style="justify-content:space-between;align-items:flex-start">' +
-        '<div><h2>' + esc(t.nama) + '</h2><div class="small muted" style="margin-top:4px">Order ' + esc(tglJam(t.tanggal_order)) + '</div></div>' +
-        '<div style="text-align:right">' + tagBayar(t.status_bayar) + '<div style="margin-top:6px">' + tagCukur(t.status_cukur) + '</div></div></div>' +
-        '<dl class="kv" style="margin-top:14px">' +
-          '<dt>WhatsApp</dt><dd><a class="mono" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.wa) + '">' + esc(waTampil(t.wa)) + '</a></dd>' +
-          '<dt>Basecamp</dt><dd>' + esc(t.basecamp_nama) + '</dd>' +
-          '<dt>Periode</dt><dd>' + esc(t.periode_nama) + '</dd>' +
-        '</dl></div>' +
+      '<div><h2>' + esc(t.nama) + '</h2><div class="small muted" style="margin-top:4px">Order ' + esc(tglJam(t.tanggal_order)) + '</div></div>' +
+      '<div style="text-align:right">' + tagBayar(t.status_bayar) + '<div style="margin-top:6px">' + tagCukur(t.status_cukur) + '</div></div></div>' +
+      '<dl class="kv" style="margin-top:14px">' +
+      '<dt>WhatsApp</dt><dd><a class="mono" target="_blank" rel="noopener" href="https://wa.me/' + esc(t.wa) + '">' + esc(waTampil(t.wa)) + '</a></dd>' +
+      '<dt>Spot Cukur</dt><dd>' + esc(t.basecamp_nama) + '</dd>' +
+      '<dt>Periode</dt><dd>' + esc(t.periode_nama) + '</dd>' +
+      '</dl></div>' +
       '<div class="dsec"><span class="label">Paket cukur</span>' +
-        (belum
-          ? '<div class="formgrid"><label class="field" style="grid-column:span 2"><select class="select" id="d-paket">' + opts(paketOpts, t.paket_id) + '</select></label>' +
-            '<div><button class="btn btn-block" id="d-simpan-paket">Simpan paket</button></div></div>'
-          : '<p><b>' + esc(t.paket_nama) + '</b> <span class="mono">' + rupiah(t.harga) + '</span></p><p class="hint">' + (lunas ? 'Paket terkunci karena sudah lunas.' : '') + '</p>') +
+      (belum
+        ? '<div class="formgrid"><label class="field" style="grid-column:span 2"><select class="select" id="d-paket">' + opts(paketOpts, t.paket_id) + '</select></label>' +
+        '<div><button class="btn btn-block" id="d-simpan-paket">Simpan paket</button></div></div>'
+        : '<p><b>' + esc(t.paket_nama) + '</b> <span class="mono">' + rupiah(t.harga) + '</span></p><p class="hint">' + (lunas ? 'Paket terkunci karena sudah lunas.' : '') + '</p>') +
       '</div>' +
       '<div class="dsec"><span class="label">Pembayaran</span>' + bayarHtml + '</div>' +
       '<div class="dsec"><span class="label">Bukti cukur</span>' + buktiHtml + '</div>' +
       '<div class="dsec"><span class="label">Catatan admin</span><textarea class="textarea" id="d-catatan" placeholder="Catatan internal, tidak terlihat pelanggan">' + esc(t.catatan_admin) + '</textarea>' +
-        '<div style="margin-top:8px"><button class="btn btn-sm" id="d-simpan-catatan">Simpan catatan</button></div></div>' +
+      '<div style="margin-top:8px"><button class="btn btn-sm" id="d-simpan-catatan">Simpan catatan</button></div></div>' +
       (belum ? '<div class="dsec" id="d-batal-box"><button class="btn btn-sm btn-danger" id="d-batal">Batalkan order</button></div>' : '') +
       '<div class="dsec"><span class="label">Riwayat perubahan</span><ul class="loglist">' +
-        (audit.length ? audit.map(function (a) {
-          return '<li><span class="mono small muted">' + esc(tglJam(a.waktu)) + '</span> &nbsp;<b>' + esc(labelAksi(a.aksi)) + '</b> <span class="muted">oleh ' + esc(a.aktor) + '</span></li>';
-        }).join('') : '<li class="muted">Belum ada.</li>') + '</ul></div>';
+      (audit.length ? audit.map(function (a) {
+        return '<li><span class="mono small muted">' + esc(tglJam(a.waktu)) + '</span> &nbsp;<b>' + esc(labelAksi(a.aksi)) + '</b> <span class="muted">oleh ' + esc(a.aktor) + '</span></li>';
+      }).join('') : '<li class="muted">Belum ada.</li>') + '</ul></div>';
 
     var on = function (sel, fn) { var el = $(sel, body); if (el) el.onclick = fn; };
 
@@ -442,15 +442,15 @@
 
   var MASTER = {
     basecamp: {
-      title: 'Basecamp / spot cukur', one: 'basecamp', save: 'basecampSave', del: 'basecampDelete',
-      empty: 'Belum ada basecamp. Tambah dulu supaya pelanggan bisa pilih lokasi.',
+      title: 'Spot cukur', one: 'basecamp', save: 'basecampSave', del: 'basecampDelete',
+      empty: 'Belum ada Spot Cukur. Tambah dulu supaya pelanggan bisa pilih lokasi.',
       cols: function (b) {
         return [['Nama', '<b>' + esc(b.nama) + '</b>'], ['Alamat', esc(b.alamat), 'wrap'], ['Catatan', esc(b.catatan), 'wrap'],
-          ['Status', b.aktif ? '<span class="tag tag-ok">Aktif</span>' : '<span class="tag tag-off">Nonaktif</span>']];
+        ['Status', b.aktif ? '<span class="tag tag-ok">Aktif</span>' : '<span class="tag tag-off">Nonaktif</span>']];
       },
       toggle: function (b) { return { label: b.aktif ? 'Nonaktifkan' : 'Aktifkan', patch: { aktif: !b.aktif } }; },
       fields: [
-        { k: 'nama', label: 'Nama basecamp', type: 'text', req: true, ph: 'Contoh: Asrama Putra Blok C' },
+        { k: 'nama', label: 'Nama Spot Cukur', type: 'text', req: true, ph: 'Contoh: Asrama Putra Blok C' },
         { k: 'alamat', label: 'Alamat', type: 'text' },
         { k: 'catatan', label: 'Catatan untuk tukang cukur', type: 'textarea' },
         { k: 'aktif', label: 'Tampilkan ke pelanggan', type: 'check', def: true }
@@ -461,10 +461,10 @@
       empty: 'Belum ada periode. Buat periode supaya pelanggan bisa pilih jadwal.',
       cols: function (p) {
         var st = p.status === 'TUTUP' ? '<span class="tag tag-off">Tutup</span>' : (p.buka ? '<span class="tag tag-ok">Buka</span>' : '<span class="tag tag-warn">Lewat tanggal</span>');
-        var bc = p.basecamp_ids.length ? p.basecamp_ids.map(bcName).join(', ') : '<span class="muted">Semua basecamp</span>';
+        var bc = p.basecamp_ids.length ? p.basecamp_ids.map(bcName).join(', ') : '<span class="muted">Semua Spot Cukur</span>';
         return [['Nama', '<b>' + esc(p.nama) + '</b>'], ['Tanggal', esc(rentangTgl(p.tanggal_mulai, p.tanggal_selesai))],
-          ['Hari cukur', esc(p.hari_cukur), 'wrap'], ['Basecamp', p.basecamp_ids.length ? esc(p.basecamp_ids.map(bcName).join(', ')) : bc, 'wrap'],
-          ['Order / kuota', '<span class="mono">' + p.jumlah_order + ' / ' + (p.kuota === '' || !p.kuota ? '∞' : p.kuota) + '</span>'], ['Status', st]];
+        ['Hari cukur', esc(p.hari_cukur), 'wrap'], ['Basecamp', p.basecamp_ids.length ? esc(p.basecamp_ids.map(bcName).join(', ')) : bc, 'wrap'],
+        ['Order / kuota', '<span class="mono">' + p.jumlah_order + ' / ' + (p.kuota === '' || !p.kuota ? '∞' : p.kuota) + '</span>'], ['Status', st]];
       },
       toggle: function (p) { return { label: p.status === 'TUTUP' ? 'Buka' : 'Tutup', patch: { status: p.status === 'TUTUP' ? 'BUKA' : 'TUTUP' } }; },
       fields: [
@@ -474,7 +474,7 @@
         { k: 'hari_cukur', label: 'Hari & jam cukur', type: 'text', ph: 'Contoh: Sabtu & Minggu, 08.00 - 15.00' },
         { k: 'kuota', label: 'Kuota order (kosongkan kalau tanpa batas)', type: 'number' },
         { k: 'status', label: 'Status', type: 'select', options: [['BUKA', 'Buka untuk order'], ['TUTUP', 'Tutup']], def: 'BUKA' },
-        { k: 'basecamp_ids', label: 'Berlaku di basecamp (kosongkan = semua)', type: 'multi' }
+        { k: 'basecamp_ids', label: 'Berlaku di Spot Cukur (kosongkan = semua)', type: 'multi' }
       ]
     },
     paket: {
@@ -482,8 +482,8 @@
       empty: 'Belum ada paket. Tambah paket supaya pelanggan bisa memilih.',
       cols: function (k) {
         return [['#', '<span class="mono">' + esc(k.urutan) + '</span>'], ['Nama', '<b>' + esc(k.nama) + '</b>'], ['Harga', '<span class="mono">' + rupiah(k.harga) + '</span>'],
-          ['Deskripsi', esc(k.deskripsi), 'wrap'], ['Durasi', k.durasi_menit ? k.durasi_menit + ' mnt' : '-'],
-          ['Status', k.aktif ? '<span class="tag tag-ok">Aktif</span>' : '<span class="tag tag-off">Nonaktif</span>']];
+        ['Deskripsi', esc(k.deskripsi), 'wrap'], ['Durasi', k.durasi_menit ? k.durasi_menit + ' mnt' : '-'],
+        ['Status', k.aktif ? '<span class="tag tag-ok">Aktif</span>' : '<span class="tag tag-off">Nonaktif</span>']];
       },
       toggle: function (k) { return { label: k.aktif ? 'Nonaktifkan' : 'Aktifkan', patch: { aktif: !k.aktif } }; },
       fields: [
@@ -548,7 +548,7 @@
         return '<div class="field"><span class="label">' + esc(f.label) + '</span><div class="checks">' +
           (A.data.basecamp.length ? A.data.basecamp.map(function (b) {
             return '<label class="check"><input type="checkbox" name="' + f.k + '" value="' + esc(b.id) + '"' + (cur.indexOf(b.id) >= 0 ? ' checked' : '') + '>' + esc(b.nama) + (b.aktif ? '' : ' <span class="muted">(nonaktif)</span>') + '</label>';
-          }).join('') : '<span class="muted">Belum ada basecamp.</span>') + '</div></div>';
+          }).join('') : '<span class="muted">Belum ada Spot Cukur.</span>') + '</div></div>';
       }
       return '<label class="field"><span class="label">' + esc(f.label) + (f.req ? ' *' : '') + '</span><input class="input' + (f.type === 'number' ? ' mono' : '') + '" name="' + f.k + '" type="' + f.type + '"' +
         (f.type === 'number' ? ' inputmode="numeric" min="0"' : '') + ' value="' + esc(v === undefined ? '' : v) + '"' + (f.ph ? ' placeholder="' + esc(f.ph) + '"' : '') + '></label>';
@@ -598,22 +598,22 @@
     var f = A.ledgerF;
     view().innerHTML =
       '<div class="grid2">' +
-        '<div class="panel"><div class="panel-body"><span class="label">Saldo kas saat ini</span><div class="bigsaldo" id="s-saldo">...</div>' +
-          '<div class="row small" style="margin-top:14px;gap:18px"><span>Masuk <b class="mono plus" id="s-masuk"></b></span><span>Keluar <b class="mono minus" id="s-keluar"></b></span><span class="muted">(sesuai filter)</span></div></div></div>' +
-        '<div class="panel"><div class="panel-head"><h3>Catat kas manual</h3></div><div class="panel-body">' +
-          '<form id="f-kas" class="formgrid" novalidate>' +
-            '<label class="field"><span class="label">Jenis</span><select class="select" name="tipe">' + opts([['KELUAR', 'Pengeluaran'], ['MASUK', 'Pemasukan']], 'KELUAR') + '</select></label>' +
-            '<label class="field"><span class="label">Kategori</span><input class="input" name="kategori" list="kat-list" placeholder="Contoh: Transport"><datalist id="kat-list"></datalist></label>' +
-            '<label class="field"><span class="label">Nominal (Rp)</span><input class="input mono" name="nominal" type="number" inputmode="numeric" min="0"></label>' +
-            '<label class="field" style="grid-column:1/-1"><span class="label">Keterangan</span><input class="input" name="keterangan" placeholder="Contoh: bensin ke Basecamp Cibiru"></label>' +
-            '<div><button class="btn btn-primary btn-block" id="b-kas" type="submit">Simpan</button></div>' +
-          '</form></div></div>' +
+      '<div class="panel"><div class="panel-body"><span class="label">Saldo kas saat ini</span><div class="bigsaldo" id="s-saldo">...</div>' +
+      '<div class="row small" style="margin-top:14px;gap:18px"><span>Masuk <b class="mono plus" id="s-masuk"></b></span><span>Keluar <b class="mono minus" id="s-keluar"></b></span><span class="muted">(sesuai filter)</span></div></div></div>' +
+      '<div class="panel"><div class="panel-head"><h3>Catat kas manual</h3></div><div class="panel-body">' +
+      '<form id="f-kas" class="formgrid" novalidate>' +
+      '<label class="field"><span class="label">Jenis</span><select class="select" name="tipe">' + opts([['KELUAR', 'Pengeluaran'], ['MASUK', 'Pemasukan']], 'KELUAR') + '</select></label>' +
+      '<label class="field"><span class="label">Kategori</span><input class="input" name="kategori" list="kat-list" placeholder="Contoh: Transport"><datalist id="kat-list"></datalist></label>' +
+      '<label class="field"><span class="label">Nominal (Rp)</span><input class="input mono" name="nominal" type="number" inputmode="numeric" min="0"></label>' +
+      '<label class="field" style="grid-column:1/-1"><span class="label">Keterangan</span><input class="input" name="keterangan" placeholder="Contoh: bensin ke Spot Cukur Cibiru"></label>' +
+      '<div><button class="btn btn-primary btn-block" id="b-kas" type="submit">Simpan</button></div>' +
+      '</form></div></div>' +
       '</div>' +
       '<div class="filters gap" id="lf">' +
-        '<label><span class="label">Dari</span><input class="input" type="date" name="dari" value="' + esc(f.dari) + '"></label>' +
-        '<label><span class="label">Sampai</span><input class="input" type="date" name="sampai" value="' + esc(f.sampai) + '"></label>' +
-        '<label><span class="label">Jenis</span><select class="select" name="tipe">' + opts([['MASUK', 'Masuk'], ['KELUAR', 'Keluar']], f.tipe, 'Semua') + '</select></label>' +
-        '<label><span class="label">Kategori</span><select class="select" name="kategori" id="lf-kat"><option value="">Semua</option></select></label>' +
+      '<label><span class="label">Dari</span><input class="input" type="date" name="dari" value="' + esc(f.dari) + '"></label>' +
+      '<label><span class="label">Sampai</span><input class="input" type="date" name="sampai" value="' + esc(f.sampai) + '"></label>' +
+      '<label><span class="label">Jenis</span><select class="select" name="tipe">' + opts([['MASUK', 'Masuk'], ['KELUAR', 'Keluar']], f.tipe, 'Semua') + '</select></label>' +
+      '<label><span class="label">Kategori</span><select class="select" name="kategori" id="lf-kat"><option value="">Semua</option></select></label>' +
       '</div>' +
       '<div class="tbl-wrap tall gap" id="l-table"><div class="skel" style="height:200px"></div></div>';
 
@@ -666,10 +666,10 @@
     var f = A.auditF;
     view().innerHTML =
       '<div class="filters" id="af">' +
-        '<label><span class="label">Aksi</span><select class="select" name="aksi" id="af-aksi"><option value="">Semua</option></select></label>' +
-        '<label><span class="label">Dari</span><input class="input" type="date" name="dari" value="' + esc(f.dari) + '"></label>' +
-        '<label><span class="label">Sampai</span><input class="input" type="date" name="sampai" value="' + esc(f.sampai) + '"></label>' +
-        '<label><span class="label">Cari</span><input class="input" name="q" placeholder="No. order / ID" value="' + esc(f.q) + '"></label>' +
+      '<label><span class="label">Aksi</span><select class="select" name="aksi" id="af-aksi"><option value="">Semua</option></select></label>' +
+      '<label><span class="label">Dari</span><input class="input" type="date" name="dari" value="' + esc(f.dari) + '"></label>' +
+      '<label><span class="label">Sampai</span><input class="input" type="date" name="sampai" value="' + esc(f.sampai) + '"></label>' +
+      '<label><span class="label">Cari</span><input class="input" name="q" placeholder="No. order / ID" value="' + esc(f.q) + '"></label>' +
       '</div>' +
       '<p class="hint" style="margin:10px 0">Catatan ini hanya bisa bertambah, tidak bisa diubah atau dihapus dari aplikasi. Klik baris untuk lihat perubahannya.</p>' +
       '<div class="tbl-wrap tall" id="a-table"><div class="skel" style="height:200px"></div></div>';
@@ -734,33 +734,33 @@
       if (A.view !== 'notif') return;
       view().innerHTML =
         '<div class="grid2">' +
-          '<div class="panel"><div class="panel-head"><h3>Koneksi gateway</h3></div><div class="panel-body stack">' +
-            '<label class="field"><span class="label">Provider</span><select class="select" id="w-provider">' + opts([['fonnte', 'Fonnte'], ['wablas', 'Wablas']], w.provider) + '</select></label>' +
-            '<label class="field"><span class="label">Token API</span><input class="input mono" id="w-token" autocomplete="off" placeholder="' + esc(w.token_masked || 'Tempel token dari dashboard provider') + '"></label>' +
-            '<p class="hint" style="margin-top:6px">' + (w.token_masked ? 'Token tersimpan: <span class="mono">' + esc(w.token_masked) + '</span>. Kosongkan kalau tidak mau diganti.' : 'Token belum diisi. Notifikasi belum jalan.') + '</p>' +
-            '<label class="field' + (w.provider === 'wablas' ? '' : ' hidden') + '" id="w-base-box"><span class="label">URL server Wablas</span><input class="input mono" id="w-base" placeholder="https://tegal.wablas.com" value="' + esc(w.base_url) + '"></label>' +
-            '<label class="field"><span class="label">Nomor WA admin (terima kabar order baru)</span><input class="input mono" id="w-admin" type="tel" value="' + esc(waTampil(w.wa_admin)) + '" placeholder="0812..."></label>' +
-          '</div></div>' +
-          '<div class="panel"><div class="panel-head"><h3>Kirim tes</h3></div><div class="panel-body stack">' +
-            '<p class="small muted">Simpan pengaturan dulu, lalu kirim pesan tes ke nomor kamu sendiri.</p>' +
-            '<div class="row"><input class="input mono" id="w-test-no" type="tel" placeholder="0812..."><button class="btn" id="w-test">Kirim</button></div>' +
-            '<div id="w-test-res"></div>' +
-          '</div></div>' +
+        '<div class="panel"><div class="panel-head"><h3>Koneksi gateway</h3></div><div class="panel-body stack">' +
+        '<label class="field"><span class="label">Provider</span><select class="select" id="w-provider">' + opts([['fonnte', 'Fonnte'], ['wablas', 'Wablas']], w.provider) + '</select></label>' +
+        '<label class="field"><span class="label">Token API</span><input class="input mono" id="w-token" autocomplete="off" placeholder="' + esc(w.token_masked || 'Tempel token dari dashboard provider') + '"></label>' +
+        '<p class="hint" style="margin-top:6px">' + (w.token_masked ? 'Token tersimpan: <span class="mono">' + esc(w.token_masked) + '</span>. Kosongkan kalau tidak mau diganti.' : 'Token belum diisi. Notifikasi belum jalan.') + '</p>' +
+        '<label class="field' + (w.provider === 'wablas' ? '' : ' hidden') + '" id="w-base-box"><span class="label">URL server Wablas</span><input class="input mono" id="w-base" placeholder="https://tegal.wablas.com" value="' + esc(w.base_url) + '"></label>' +
+        '<label class="field"><span class="label">Nomor WA admin (terima kabar order baru)</span><input class="input mono" id="w-admin" type="tel" value="' + esc(waTampil(w.wa_admin)) + '" placeholder="0812..."></label>' +
+        '</div></div>' +
+        '<div class="panel"><div class="panel-head"><h3>Kirim tes</h3></div><div class="panel-body stack">' +
+        '<p class="small muted">Simpan pengaturan dulu, lalu kirim pesan tes ke nomor kamu sendiri.</p>' +
+        '<div class="row"><input class="input mono" id="w-test-no" type="tel" placeholder="0812..."><button class="btn" id="w-test">Kirim</button></div>' +
+        '<div id="w-test-res"></div>' +
+        '</div></div>' +
         '</div>' +
         '<div class="panel gap"><div class="panel-head"><h3>Template pesan</h3></div><div class="panel-body stack">' +
-          '<div><span class="label">Variabel (klik untuk menyisipkan)</span><div class="varchips">' + VARS.map(function (v) { return '<code data-var="' + v + '">' + v + '</code>'; }).join('') + '</div></div>' +
-          TPL.map(function (t) {
-            return '<label class="field"><span class="label">' + esc(t[1]) + '</span><textarea class="textarea" style="font-size:14px;min-height:130px" data-tpl="' + t[0] + '">' + esc(w[t[0]]) + '</textarea></label>';
-          }).join('') +
-          '<div><button class="btn btn-primary" id="w-save">Simpan pengaturan WA</button></div>' +
+        '<div><span class="label">Variabel (klik untuk menyisipkan)</span><div class="varchips">' + VARS.map(function (v) { return '<code data-var="' + v + '">' + v + '</code>'; }).join('') + '</div></div>' +
+        TPL.map(function (t) {
+          return '<label class="field"><span class="label">' + esc(t[1]) + '</span><textarea class="textarea" style="font-size:14px;min-height:130px" data-tpl="' + t[0] + '">' + esc(w[t[0]]) + '</textarea></label>';
+        }).join('') +
+        '<div><button class="btn btn-primary" id="w-save">Simpan pengaturan WA</button></div>' +
         '</div></div>' +
         '<div class="panel gap"><div class="panel-head"><h3>Riwayat pengiriman</h3><span class="small muted">100 terakhir</span></div>' +
-          (w.log.length ? '<div class="tbl-wrap" style="border:0;max-height:50vh"><table class="tbl"><thead><tr><th>Waktu</th><th>Tujuan</th><th>Template</th><th>Status</th><th>Respons</th></tr></thead><tbody>' +
-            w.log.map(function (l) {
-              return '<tr><td>' + esc(tglJam(l.waktu)) + '</td><td class="mono">' + esc(waTampil(l.tujuan)) + '</td><td>' + esc(l.template) + '</td>' +
-                '<td>' + (l.status === 'TERKIRIM' ? '<span class="tag tag-ok">Terkirim</span>' : '<span class="tag tag-accent">Gagal</span>') + '</td>' +
-                '<td class="wrap small muted mono">' + esc(String(l.respons).slice(0, 160)) + '</td></tr>';
-            }).join('') + '</tbody></table></div>' : '<div class="panel-body muted">Belum ada pengiriman.</div>') +
+        (w.log.length ? '<div class="tbl-wrap" style="border:0;max-height:50vh"><table class="tbl"><thead><tr><th>Waktu</th><th>Tujuan</th><th>Template</th><th>Status</th><th>Respons</th></tr></thead><tbody>' +
+          w.log.map(function (l) {
+            return '<tr><td>' + esc(tglJam(l.waktu)) + '</td><td class="mono">' + esc(waTampil(l.tujuan)) + '</td><td>' + esc(l.template) + '</td>' +
+              '<td>' + (l.status === 'TERKIRIM' ? '<span class="tag tag-ok">Terkirim</span>' : '<span class="tag tag-accent">Gagal</span>') + '</td>' +
+              '<td class="wrap small muted mono">' + esc(String(l.respons).slice(0, 160)) + '</td></tr>';
+          }).join('') + '</tbody></table></div>' : '<div class="panel-body muted">Belum ada pengiriman.</div>') +
         '</div>';
 
       var lastTa = null;
@@ -808,23 +808,23 @@
     var url = A.data.url || '';
     view().innerHTML =
       '<div class="grid2">' +
-        '<div class="panel"><div class="panel-head"><h3>Usaha</h3></div><div class="panel-body stack">' +
-          '<label class="field"><span class="label">Nama usaha</span><input class="input" id="p-nama" maxlength="60" value="' + esc(s.nama_usaha) + '"></label>' +
-          '<label class="field"><span class="label">Info cara bayar (tampil ke pelanggan & di WA)</span><textarea class="textarea" id="p-bayar">' + esc(s.info_bayar) + '</textarea></label>' +
-          '<div><button class="btn btn-primary" id="p-save">Simpan</button></div>' +
-        '</div></div>' +
-        '<div class="stack">' +
-          '<div class="panel"><div class="panel-head"><h3>Link aplikasi</h3></div><div class="panel-body stack">' +
-            (url ? '<label class="field"><span class="label">Halaman pelanggan</span><input class="input mono small" readonly value="' + esc(url) + '" onclick="this.select()"></label>' +
-              '<label class="field"><span class="label">Halaman admin</span><input class="input mono small" readonly value="' + esc(url) + '?page=admin" onclick="this.select()"></label>'
-              : '<p class="muted small">Link muncul setelah aplikasi di-deploy sebagai Web app.</p>') +
-          '</div></div>' +
-          '<div class="panel"><div class="panel-head"><h3>Ganti password admin</h3></div><div class="panel-body stack">' +
-            '<label class="field"><span class="label">Password lama</span><input class="input" type="password" id="p-lama" autocomplete="current-password"></label>' +
-            '<label class="field"><span class="label">Password baru (min. 6 karakter)</span><input class="input" type="password" id="p-baru" autocomplete="new-password"></label>' +
-            '<div><button class="btn" id="p-pw">Ganti password</button></div>' +
-          '</div></div>' +
-        '</div>' +
+      '<div class="panel"><div class="panel-head"><h3>Usaha</h3></div><div class="panel-body stack">' +
+      '<label class="field"><span class="label">Nama usaha</span><input class="input" id="p-nama" maxlength="60" value="' + esc(s.nama_usaha) + '"></label>' +
+      '<label class="field"><span class="label">Info cara bayar (tampil ke pelanggan & di WA)</span><textarea class="textarea" id="p-bayar">' + esc(s.info_bayar) + '</textarea></label>' +
+      '<div><button class="btn btn-primary" id="p-save">Simpan</button></div>' +
+      '</div></div>' +
+      '<div class="stack">' +
+      '<div class="panel"><div class="panel-head"><h3>Link aplikasi</h3></div><div class="panel-body stack">' +
+      (url ? '<label class="field"><span class="label">Halaman pelanggan</span><input class="input mono small" readonly value="' + esc(url) + '" onclick="this.select()"></label>' +
+        '<label class="field"><span class="label">Halaman admin</span><input class="input mono small" readonly value="' + esc(url) + '?page=admin" onclick="this.select()"></label>'
+        : '<p class="muted small">Link muncul setelah aplikasi di-deploy sebagai Web app.</p>') +
+      '</div></div>' +
+      '<div class="panel"><div class="panel-head"><h3>Ganti password admin</h3></div><div class="panel-body stack">' +
+      '<label class="field"><span class="label">Password lama</span><input class="input" type="password" id="p-lama" autocomplete="current-password"></label>' +
+      '<label class="field"><span class="label">Password baru (min. 6 karakter)</span><input class="input" type="password" id="p-baru" autocomplete="new-password"></label>' +
+      '<div><button class="btn" id="p-pw">Ganti password</button></div>' +
+      '</div></div>' +
+      '</div>' +
       '</div>';
     $('#p-save').onclick = function () {
       var btn = this; busy(btn, true);
