@@ -40,6 +40,7 @@
   /* ---------- 1. Input nomor WA ---------- */
 
   function viewWa(prefill) {
+    welcome(true);
     var k = S.katalog;
     var jadwal = k.periode.slice(0, 4).map(function (p) {
       return '<div class="sched-row"><span class="mono">' + esc(rentangTgl(p.tanggal_mulai, p.tanggal_selesai)) + '</span>' +
@@ -48,8 +49,11 @@
     }).join('');
 
     app.innerHTML =
-      '<h1>Booking cukur</h1>' +
-      '<p class="lead">Pilih Spot Cukur sama jadwalnya, nanti tukang cukurnya yang datang.</p>' +
+      '<div class="hero">' +
+        '<span class="logo logo-md" role="img" aria-label="' + esc(S.katalog.settings.nama_usaha) + '"></span>' +
+        '<h1>Booking cukur</h1>' +
+        '<p class="lead">Pilih Spot Cukur sama jadwalnya, nanti tukang cukurnya yang datang.</p>' +
+      '</div>' +
       '<form id="f-wa" class="stack" style="margin-top:28px" novalidate>' +
       '<label class="field"><span class="label">Nomor WhatsApp</span>' +
       '<input class="input mono" id="in-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" value="' + esc(prefill || '') + '"></label>' +
@@ -77,6 +81,7 @@
   /* ---------- 2. Beranda pelanggan lama ---------- */
 
   function viewHome() {
+    welcome(false);
     var p = S.profil;
     S.filter = S.filter || 'semua';
     app.innerHTML =
@@ -158,6 +163,7 @@
   /* ---------- 3. Form order ---------- */
 
   function viewForm() {
+    welcome(false);
     var p = S.profil, k = S.katalog;
     var bcAwal = p.basecamp_terakhir && k.basecamp.some(function (b) { return b.id === p.basecamp_terakhir; }) ? p.basecamp_terakhir : '';
     S.form = { nama: p.nama || '', basecamp_id: bcAwal, periode_id: '', paket_id: '' };
@@ -297,6 +303,7 @@
   /* ---------- 4. Konfirmasi ---------- */
 
   function viewDone(t) {
+    welcome(false);
     var info = S.katalog.settings.info_bayar;
     app.innerHTML =
       '<p class="label" style="color:var(--ok)">Pesanan masuk</p>' +
@@ -319,11 +326,36 @@
 
   /* ---------- Mulai ---------- */
 
+  // Header kecil disembunyikan di layar pertama karena logo besar sudah tampil.
+  function welcome(on) { document.body.classList.toggle('is-welcome', !!on); }
+
+  // Layar pembuka berlogo: lebih lama di kunjungan pertama, singkat kalau halaman dimuat ulang.
+  var T0 = Date.now();
+  var FIRST = (function () {
+    try {
+      if (sessionStorage.getItem('cukur_seen')) return false;
+      sessionStorage.setItem('cukur_seen', '1');
+    } catch (e) { }
+    return true;
+  })();
+  function hideSplash() {
+    var el = $('#splash');
+    if (!el) return;
+    var wait = Math.max(0, (FIRST ? 1400 : 350) - (Date.now() - T0));
+    setTimeout(function () {
+      el.classList.add('done');
+      setTimeout(function () { el.remove(); }, 500);
+    }, wait);
+  }
+
   function start() {
     gas('apiCustomer', 'init').then(function (k) {
       S.katalog = k;
+      hideSplash();
       viewWa(store('cukur_last_wa') || '');
     }).catch(function (err) {
+      hideSplash();
+      welcome(false);
       renderError(err.message, function () { app.innerHTML = '<div class="skel" style="height:40px"></div>'; start(); });
     });
   }

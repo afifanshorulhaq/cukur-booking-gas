@@ -1,6 +1,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&family=Oswald:wght@400;500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
   // Pasang tema sebelum halaman digambar supaya tidak kedip.
   (function () {
@@ -13,41 +13,46 @@
   })();
 </script>
 <style>
+  /* Palet diambil dari logo The Punkas: kertas pucat + hijau sage gravir */
   :root, :root[data-theme="light"] {
-    --bg: #F3EFE7;
-    --surface: #FBF9F4;
-    --surface-2: #ECE6DA;
-    --ink: #1B1A17;
-    --muted: #6B665C;
-    --line: #D9D2C3;
-    --line-strong: #B9B09E;
-    --accent: #B3261E;
-    --accent-ink: #FFFFFF;
-    --ok: #2F6B3A;
-    --ok-bg: #E2ECDD;
-    --warn: #A36A00;
-    --warn-bg: #F4E7C9;
-    --off: #8A8478;
-    --off-bg: #E6E1D6;
-    --shadow: 0 1px 0 rgba(27, 26, 23, .06);
+    --bg: #ECEDE8;
+    --surface: #F6F6F2;
+    --surface-2: #E2E3DB;
+    --ink: #2A2C25;
+    --muted: #6A6D61;
+    --line: #D4D5CB;
+    --line-strong: #B4B6A9;
+    --accent: #5E6453;
+    --accent-ink: #F6F6F2;
+    --accent-soft: #DCDFD3;
+    --danger: #9A3A2C;
+    --ok: #3B6936;
+    --ok-bg: #DCE7D6;
+    --warn: #93650E;
+    --warn-bg: #F0E5CA;
+    --off: #84877B;
+    --off-bg: #E1E2DA;
+    --shadow: 0 1px 0 rgba(42, 44, 37, .06);
     color-scheme: light;
   }
   :root[data-theme="dark"] {
-    --bg: #141311;
-    --surface: #1D1B18;
-    --surface-2: #25221E;
-    --ink: #ECE6DA;
-    --muted: #9A9385;
-    --line: #34302A;
-    --line-strong: #4A453C;
-    --accent: #E0533F;
-    --accent-ink: #141311;
-    --ok: #6FB07A;
-    --ok-bg: #1D2A1F;
-    --warn: #D9A441;
-    --warn-bg: #2E2616;
-    --off: #8A8478;
-    --off-bg: #2A2723;
+    --bg: #181915;
+    --surface: #20221D;
+    --surface-2: #292B25;
+    --ink: #E7E8E0;
+    --muted: #9C9F92;
+    --line: #33362E;
+    --line-strong: #474A40;
+    --accent: #B3B9A2;
+    --accent-ink: #181915;
+    --accent-soft: #2E3229;
+    --danger: #DE7A64;
+    --ok: #86B57E;
+    --ok-bg: #1F2A1D;
+    --warn: #D8AC52;
+    --warn-bg: #2E2717;
+    --off: #8B8E82;
+    --off-bg: #272924;
     --shadow: none;
     color-scheme: dark;
   }
@@ -61,17 +66,17 @@
     font: 400 15px/1.5 'Archivo', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  h1, h2, h3 { margin: 0; font-family: 'Zilla Slab', Georgia, serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
   h1 { font-size: 30px; }
   h2 { font-size: 22px; }
-  h3 { font-size: 16px; letter-spacing: -0.01em; }
+  h3 { font-size: 17px; letter-spacing: 0; }
   p { margin: 0; }
   a { color: inherit; }
   .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-feature-settings: "tnum"; }
   .muted { color: var(--muted); }
   .small { font-size: 13px; }
   .label {
-    font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+    font: 400 11.5px/1.3 'Oswald', 'Arial Narrow', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
   }
   .hidden { display: none !important; }
   .stack > * + * { margin-top: 12px; }
@@ -80,12 +85,37 @@
   .spacer { flex: 1; }
   .pre { white-space: pre-wrap; }
 
-  /* Strip tiang barber: satu-satunya ornamen */
+  /* Pita arsir ala gravir di logo: satu-satunya ornamen */
   .pole {
-    height: 6px;
-    background: repeating-linear-gradient(-45deg, var(--accent) 0 9px, transparent 9px 18px);
-    border-bottom: 1px solid var(--line);
+    height: 9px;
+    background:
+      repeating-linear-gradient(45deg, var(--accent) 0 1px, transparent 1px 5px),
+      repeating-linear-gradient(-45deg, var(--accent) 0 1px, transparent 1px 5px);
+    opacity: .55;
+    border-bottom: 3px double var(--line-strong);
   }
+
+  /* Logo (gambar diisi dari Logo.html lewat CSS di Index/Admin) */
+  .logo { display: inline-block; flex: none; border-radius: 50%; background-size: contain; background-repeat: no-repeat; background-position: center; }
+  .logo-sm { width: 40px; height: 40px; box-shadow: 0 0 0 1px var(--line); }
+  .logo-md { width: 120px; height: 120px; }
+  .logo-xl { width: min(58vw, 240px); height: min(58vw, 240px); }
+  :root[data-theme="dark"] .logo { box-shadow: 0 0 0 1px var(--line-strong); }
+  .tagline { font: 400 12px/1.2 'Oswald', 'Arial Narrow', sans-serif; letter-spacing: .38em; text-transform: uppercase; color: var(--muted); }
+
+  /* Layar pembuka */
+  .splash {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    transition: opacity .45s ease, visibility .45s;
+  }
+  .splash .logo { animation: logoIn .8s cubic-bezier(.2, .7, .2, 1) both; }
+  .splash-bar { width: 120px; height: 2px; background: var(--line); overflow: hidden; position: relative; animation: fadeIn .4s .5s both; }
+  .splash-bar::after { content: ''; position: absolute; inset: 0; width: 40%; background: var(--accent); animation: bar 1.1s ease-in-out infinite; }
+  .splash.done { opacity: 0; visibility: hidden; }
+  @keyframes logoIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bar { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 
   /* Tombol */
   .btn {
@@ -105,7 +135,7 @@
   .btn-accent:hover { background: var(--accent); opacity: .9; }
   .btn-ghost { border-color: transparent; }
   .btn-ghost:hover { border-color: var(--line); background: transparent; }
-  .btn-danger { border-color: var(--accent); color: var(--accent); }
+  .btn-danger { border-color: var(--danger); color: var(--danger); }
   .btn-sm { min-height: 34px; padding: 0 11px; font-size: 13px; }
   .btn-block { width: 100%; }
   .btn svg { width: 18px; height: 18px; }
@@ -147,7 +177,7 @@
   .opt input:checked + .box { border-color: var(--accent); }
   .opt input:checked + .box::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
   .opt input:checked ~ .opt-body .opt-title { color: var(--ink); }
-  .opt.is-on { background: var(--surface-2); }
+  .opt.is-on { background: var(--accent-soft); }
   .opt.is-off { opacity: .45; cursor: not-allowed; }
   .opt-body { flex: 1; min-width: 0; }
   .opt-title { font-weight: 700; }
@@ -166,6 +196,7 @@
   .tag-warn { background: var(--warn-bg); color: var(--warn); }
   .tag-off { background: var(--off-bg); color: var(--off); }
   .tag-accent { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .tag-danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
 
   /* Tiket */
   .ticket {
@@ -204,7 +235,7 @@
     transform: translateY(20px); opacity: 0; transition: all .2s ease; pointer-events: auto;
   }
   .toast.show { transform: none; opacity: 1; }
-  .toast.err { background: var(--accent); color: var(--accent-ink); }
+  .toast.err { background: var(--danger); color: #fff; }
 
   /* Modal / sheet */
   .modal-back { position: fixed; inset: 0; background: rgba(15, 14, 12, .55); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px; }

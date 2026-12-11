@@ -161,10 +161,10 @@ function genTrxId_(trxRows) {
 /* ---------- Pengaturan (key-value) ---------- */
 
 var DEFAULT_SETTINGS = {
-  nama_usaha: 'Cukur Keliling',
+  nama_usaha: 'The Punkas',
   info_bayar: 'Bayar tunai ke tukang cukur pas datang, atau transfer ke BCA 1234567890 a.n. Nama Usaha. Bukti transfernya kirim ke WA admin ya.',
   wa_admin: '',
-  tpl_order_pelanggan: 'Halo {nama}, pesanan cukur kamu sudah masuk.\n\nNo. order: {no_trx}\nBasecamp: {basecamp}\nJadwal: {periode}\nPaket: {paket} ({harga})\n\n{info_bayar}\n\nMakasih,\n{nama_usaha}',
+  tpl_order_pelanggan: 'Halo {nama}, pesanan cukur kamu sudah masuk.\n\nNo. order: {no_trx}\nSpot cukur: {basecamp}\nJadwal: {periode}\nPaket: {paket} ({harga})\n\n{info_bayar}\n\nMakasih,\n{nama_usaha}',
   tpl_order_admin: 'Order baru {no_trx}\n{nama} - {wa}\n{basecamp} / {periode}\n{paket} {harga}',
   tpl_lunas: 'Halo {nama}, pembayaran order {no_trx} sebesar {nominal} sudah kami terima. Sampai ketemu di {basecamp} ya.\n\n{nama_usaha}',
   tpl_bukti: 'Halo {nama}, cukurnya sudah beres. Foto hasilnya bisa dilihat di sini:\n{link_bukti}\n\nMakasih sudah cukur bareng {nama_usaha}.'

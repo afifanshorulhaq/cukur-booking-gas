@@ -1,226 +1,124 @@
-# PROMPT — Web App Booking Cukur Rambut (Google Apps Script)
+# Prompt pengembangan: The Punkas Booking Cukur (Google Apps Script)
 
-Salin semua teks di bawah garis ini ke Claude Code / AI coding agent.
+File ini punya dua bagian:
+
+1. **Prompt konteks proyek**: tempel di awal setiap sesi baru dengan AI coding agent (Claude Code, Cursor, dll).
+2. **Template permintaan perubahan**: isi setiap kali minta fitur baru atau perbaikan.
+
+Kenapa dipisah? Konteks proyek jarang berubah. Permintaan perubahan berubah tiap kali. Kalau dua-duanya dicampur dalam satu prompt panjang, AI sering menulis ulang hal yang sudah jadi atau melewatkan detail penting.
 
 ---
 
-## Peran kamu
-
-Kamu senior full-stack developer yang paham Google Apps Script (GAS), Google Sheets, dan UI yang rapi. Tugasmu membangun **project GitHub lengkap dan siap pakai**: web app booking cukur rambut online, plus README berisi langkah instalasi yang bisa diikuti orang awam.
-
-Tulis **kode lengkap untuk semua file**. Jangan tulis placeholder seperti `// TODO`, `// logic here`, atau "sisanya sama". Kalau file panjang, tetap tulis sampai selesai.
-
-## Konteks bisnis
-
-Usaha cukur rambut yang jemput bola: tukang cukur datang ke beberapa **basecamp/spot** (asrama, kantor, pesantren, komunitas) pada **periode tertentu**. Pelanggan booking dulu lewat web, bayar, lalu dicukur. Admin mengelola semuanya dari satu dashboard.
-
-## Tech stack (wajib)
-
-- **Google Apps Script** sebagai backend (`doGet`, `google.script.run`)
-- **Google Sheets** sebagai database (satu spreadsheet, banyak sheet)
-- **Google Drive** untuk menyimpan foto bukti cukur
-- **HtmlService** untuk frontend: HTML + CSS + vanilla JavaScript. Jangan pakai React, Vue, Tailwind, Bootstrap, atau jQuery.
-- Font dari Google Fonts boleh. Selain itu jangan pakai library CDN.
-- Notifikasi WhatsApp lewat **API gateway pihak ketiga** dengan `UrlFetchApp`. Default-nya **Fonnte** (`https://api.fonnte.com/send`), tapi buat lewat satu fungsi adapter `sendWhatsApp(nomor, pesan)` supaya provider gampang diganti (Wablas, Watzap, dll).
-- Simpan rahasia (password admin, token WA) di **Script Properties**, jangan di kode.
-- Struktur siap dipakai dengan **clasp** (`.clasp.json.example`, `appsscript.json`).
-
-## Struktur repo yang diharapkan
+## 1. Prompt konteks proyek
 
 ```
-cukur-booking-gas/
-├── README.md
-├── LICENSE (MIT)
-├── .gitignore
-├── .clasp.json.example
-├── docs/
-│   └── screenshots/ (kosong, beri .gitkeep)
-└── src/
-    ├── appsscript.json
-    ├── Code.gs          → doGet, routing, include()
-    ├── Setup.gs         → setup(): bikin semua sheet + header + folder Drive + data contoh
-    ├── Auth.gs          → login admin, session token
-    ├── Db.gs            → helper baca/tulis sheet (getAll, findBy, insert, update), LockService
-    ├── Customer.gs      → API untuk pelanggan
-    ├── Admin.gs         → API untuk admin
-    ├── Ledger.gs        → saldo / buku kas
-    ├── Audit.gs         → audit trail
-    ├── WhatsApp.gs      → adapter + template pesan + log
-    ├── Index.html       → halaman pelanggan
-    ├── Admin.html       → halaman admin
-    ├── Styles.html      → CSS (light + dark)
-    ├── JsCommon.html    → util JS bersama (format Rupiah, tanggal, toast, theme toggle)
-    ├── JsCustomer.html
-    └── JsAdmin.html
+Kamu melanjutkan project yang SUDAH JADI, bukan membuat dari nol.
+
+REPO
+- GitHub: https://github.com/afifanshorulhaq/cukur-booking-gas (branch main)
+- GitLab (mirror): https://gitlab.com/afifanshor/cukur-booking-gas
+- Mulai dengan clone/pull, baca README.md, lalu baca file di src/ yang relevan
+  sebelum mengubah apa pun.
+
+APA INI
+Web app booking cukur keliling untuk "The Punkas Hairs Style Studio's".
+Pelanggan booking lewat HP, tukang cukur datang ke Spot Cukur pada periode tertentu.
+
+STACK (jangan diganti)
+- Google Apps Script (V8), HtmlService, google.script.run
+- Google Sheets sebagai database, Google Drive untuk foto bukti cukur
+- HTML + CSS + vanilla JS. Tanpa framework, tanpa library CDN selain Google Fonts
+- WhatsApp lewat gateway Fonnte/Wablas di WhatsApp.gs (fungsi sendWhatsApp)
+
+STRUKTUR
+src/Code.gs        doGet (?page=admin untuk admin), include(), apiCustomer(), apiAdmin()
+src/Db.gs          SCHEMA semua sheet, readAll_/insert_/update_, withLock_, pengaturan default
+src/Customer.gs    API pelanggan: init, cekWa, order
+src/AdminApi.gs    API admin: dashboard, transaksi, master data, export
+src/Auth.gs        login admin (hash + salt di Script Properties, sesi di CacheService)
+src/Ledger.gs      saldo / buku kas
+src/Audit.gs       audit trail (hanya tambah)
+src/WhatsApp.gs    adapter WA, template, log
+src/Setup.gs       setup(): bikin sheet, folder, data contoh, password awal
+src/Index.html     halaman pelanggan     src/JsCustomer.html
+src/Admin.html     halaman admin         src/JsAdmin.html
+src/Styles.html    CSS + palet tema      src/JsCommon.html (gas(), esc(), toast, modal, format)
+src/Logo.html      logo The Punkas sebagai data URI
+
+ATURAN DATA
+- Nama sheet & kolom ada di SCHEMA (Db.gs). Kolom baru SELALU ditambah di akhir,
+  jangan menyisipkan atau mengubah urutan (data lama bisa bergeser).
+- Teks ditulis dengan awalan apostrof lewat toCell_ supaya nomor WA dan tanggal
+  tidak diubah Sheets. Pakai insert_/update_, jangan setValue langsung.
+- Semua penulisan data di dalam withLock_.
+- Setiap perubahan data oleh admin dicatat dengan audit_(aktor, aksi, entitas, id, sebelum, sesudah).
+- Fungsi server untuk browser membalas { ok, data } / { ok:false, error } lewat run_().
+  Pesan error untuk pengguna dibuat dengan userError_('...') dalam bahasa Indonesia santai.
+- Harga selalu diambil dari server, jangan percaya angka dari browser.
+- Di UI, istilah "basecamp" ditampilkan sebagai "Spot Cukur". Nama field di kode tetap basecamp_*.
+
+TEMA (jangan diubah tanpa diminta)
+- Palet dari logo: kertas #ECEDE8, sage #5E6453, tinta #2A2C25; versi gelap di
+  :root[data-theme="dark"]. Pakai CSS variables yang sudah ada, jangan hardcode warna.
+- Font: Zilla Slab (judul), Oswald (label kapital berjarak), Archivo (teks),
+  IBM Plex Mono (angka, nomor order, harga).
+- Ornamen hanya pita arsir .pole di atas halaman. Logo lewat class .logo.
+- Dilarang: gradien ungu/biru, glassmorphism, glow, emoji sebagai ikon,
+  kartu bersudut bulat besar dengan bayangan tebal, copy khas AI
+  ("seamless", "tingkatkan pengalaman Anda").
+- Copy: bahasa Indonesia lisan yang sopan, seperti tukang cukur langganan ngobrol.
+
+CARA KERJA
+- Ubah sesedikit mungkin file. Jangan format ulang file yang tidak kamu ubah
+  (diff jadi susah dibaca).
+- Jangan ganti nama fungsi, file, atau field yang sudah ada kecuali diminta.
+- Setelah mengubah, jelaskan: file apa saja yang berubah, apa yang harus disalin
+  ulang ke editor Apps Script, dan apakah perlu menjalankan setup() lagi.
+- Update README.md kalau ada langkah instalasi, file, atau fitur yang berubah.
+- Commit dengan pesan jelas dalam bahasa Indonesia, lalu push ke origin dan gitlab.
 ```
 
-Routing: `/exec` = halaman pelanggan, `/exec?page=admin` = halaman admin.
+---
 
-## Struktur database (Google Sheets)
+## 2. Template permintaan perubahan
 
-Buat fungsi `setup()` yang membuat sheet ini beserta header-nya kalau belum ada. Semua ID pakai format pendek yang mudah dibaca (misal `TRX-251211-0007`).
+Salin, isi bagian yang perlu, hapus yang tidak relevan.
 
-1. **Basecamp** — `id, nama, alamat, catatan, aktif (TRUE/FALSE), dibuat_pada`
-2. **Periode** — `id, nama (misal "Periode 3 — Desember"), tanggal_mulai, tanggal_selesai, hari_cukur (daftar tanggal/hari, misal "Sabtu, Minggu"), basecamp_ids (boleh kosong = semua basecamp), kuota (boleh kosong = tanpa batas), status (BUKA/TUTUP), dibuat_pada`
-3. **Paket** — `id, nama, harga, deskripsi, durasi_menit, aktif, urutan`
-4. **Pelanggan** — `wa (format 628xxx, unik), nama, basecamp_terakhir, pertama_order, total_order`
-5. **Transaksi** — `id, tanggal_order, wa, nama, basecamp_id, periode_id, paket_id, paket_nama, harga, status_bayar (BELUM/LUNAS), tanggal_lunas, metode_bayar (Tunai/Transfer/QRIS), status_cukur (BELUM/SUDAH), bukti_cukur_file_id, bukti_cukur_url, tanggal_cukur, catatan_admin, diubah_pada`
-6. **Saldo** (buku kas) — `id, tanggal, tipe (MASUK/KELUAR), kategori, nominal, keterangan, ref_trx_id, saldo_akhir, oleh`
-7. **AuditLog** — `waktu, aktor (admin/pelanggan/sistem), aksi, entitas, entitas_id, data_sebelum (JSON), data_sesudah (JSON)`
-8. **NotifLog** — `waktu, tujuan, template, status (TERKIRIM/GAGAL), respons`
-9. **Pengaturan** — `kunci, nilai` (nama usaha, nomor WA admin, template pesan WA, teks info pembayaran, dll)
+```
+TUGAS
+[Satu kalimat: apa yang mau dicapai. Contoh: "Pelanggan bisa membatalkan order
+sendiri selama belum lunas."]
 
-Pakai `LockService.getScriptLock()` setiap kali menulis supaya tidak bentrok kalau banyak order masuk bersamaan.
+SIAPA YANG PAKAI
+[Pelanggan / admin / dua-duanya]
 
-## Fitur PELANGGAN (`/exec`)
+ALUR YANG DIHARAPKAN
+1. [langkah 1 dari sisi pengguna]
+2. [langkah 2]
+3. [apa yang terlihat di layar setelahnya]
 
-**Langkah 1 — input nomor WA dulu.**
-- Satu layar sederhana: kolom nomor WA + tombol "Lanjut".
-- Normalisasi nomor: `08xx`, `+628xx`, `628xx`, ada spasi/strip → semua jadi `628xx`. Validasi panjang wajar.
-- **Kalau nomor sudah pernah order**: tampilkan sapaan pakai nama terakhirnya, lalu dua bagian: **Riwayat Order** dan tombol **Order Baru**.
-- **Kalau nomor baru**: langsung tampilkan form order saja. **Tidak ada bagian riwayat sama sekali** (bukan "riwayat kosong", tapi memang tidak dirender).
+ATURAN BISNIS
+- [batasan, misal: "hanya bisa dibatalkan maksimal H-1 sebelum tanggal mulai periode"]
+- [apa yang terjadi ke saldo / audit / notifikasi WA]
 
-**Form order:**
-- Nama (terisi otomatis kalau pelanggan lama, tetap bisa diubah)
-- Nomor WA (terkunci, dari langkah 1, ada link "ganti nomor")
-- Basecamp → dropdown dari data Basecamp yang aktif (dikelola admin)
-- Periode cukur → dropdown periode yang statusnya BUKA dan berlaku untuk basecamp yang dipilih. Tampilkan tanggal dan hari cukurnya. Kalau kuota penuh, opsi dinonaktifkan dengan label "penuh".
-- Paket cukur → pilihan berbentuk daftar (bukan dropdown) berisi nama, harga, deskripsi singkat, dari data Paket yang aktif
-- Ringkasan + total harga sebelum kirim
-- Setelah kirim: halaman konfirmasi berisi nomor transaksi, info cara bayar (dari Pengaturan), dan tombol "Lihat riwayat"
+YANG TIDAK BOLEH BERUBAH
+- [misal: "jangan ubah tampilan riwayat order", "jangan tambah sheet baru"]
 
-**Riwayat order (untuk pelanggan lama):**
-- Daftar transaksi terbaru di atas: no. transaksi, tanggal order, basecamp, periode, paket, harga
-- Dua penanda status yang jelas: **Bayar: Lunas / Belum** dan **Cukur: Sudah / Belum**
-- Kalau admin sudah upload bukti cukur → tombol "Lihat bukti" yang membuka foto
-- Filter cepat: Semua / Belum lunas / Sudah dicukur
+SELESAI KALAU
+- [ ] [kriteria yang bisa dicek, misal: "tombol Batalkan muncul hanya di order BELUM lunas"]
+- [ ] [kriteria 2]
+- [ ] tercatat di audit trail
+- [ ] tetap rapi di mode terang & gelap, di HP 390px dan desktop
+```
 
-**Keamanan sederhana untuk pelanggan:**
-- Karena akses cukup pakai nomor WA, tampilkan data seperlunya saja (jangan tampilkan nomor WA lengkap orang lain, jangan ada endpoint yang mengembalikan semua transaksi).
-- Rate limit pakai `CacheService`: maksimal sekitar 10 cek nomor per menit per sesi browser, dan maksimal 3 order per nomor per jam.
-- Validasi ulang semua input di server (basecamp aktif, periode BUKA, paket aktif, harga diambil dari server, bukan dari client).
+---
 
-## Fitur ADMIN (`/exec?page=admin`)
+## Tips supaya hasilnya maksimal
 
-**Login:** password admin disimpan sebagai hash SHA-256 di Script Properties (`ADMIN_PASSWORD_HASH`). Setelah login, server membuat token sesi acak, disimpan di `CacheService` (berlaku 6 jam). Semua fungsi admin wajib cek token. Sediakan fungsi `setAdminPassword('passwordBaru')` yang dijalankan manual dari editor.
-
-**Menu admin (sidebar di desktop, bottom nav di HP):**
-
-1. **Dashboard**
-   - Filter: periode, basecamp, status bayar (Semua/Lunas/Belum), status cukur, rentang tanggal order (dari–sampai)
-   - Angka ringkas: total order, sudah lunas, belum lunas, total pendapatan (lunas), potensi pendapatan (belum lunas), sudah dicukur, belum dicukur
-   - Rekap per basecamp dan per paket (tabel kecil, bukan grafik berlebihan)
-   - Tabel transaksi hasil filter, bisa diurutkan, ada pencarian nama/no. WA/no. transaksi
-   - Tombol export hasil filter ke CSV
-
-2. **Transaksi** (detail per transaksi, buka dari tabel)
-   - **Edit paket** cukur → hanya bisa selama status bayar masih BELUM. Harga ikut berubah sesuai paket baru. Setelah LUNAS, paket terkunci.
-   - **Set lunas** → pilih metode bayar, konfirmasi nominal. Otomatis:
-     - status_bayar = LUNAS, tanggal_lunas diisi
-     - catat MASUK di Saldo dengan ref_trx_id
-     - kirim WA ke pelanggan
-     - catat di AuditLog
-   - **Batalkan lunas** (dengan alasan wajib) → membuat entri koreksi KELUAR di Saldo, bukan menghapus entri lama
-   - **Upload bukti cukur** → pilih foto dari HP/kamera. Kompres di browser dulu pakai canvas (sisi terpanjang maks 1280px, JPEG kualitas 0.8), kirim sebagai base64 ke server, simpan di folder Drive "Bukti Cukur/{periode}", set sharing "siapa saja yang punya link bisa melihat". Otomatis status_cukur = SUDAH, tanggal_cukur diisi, kirim WA ke pelanggan, catat audit.
-   - Ganti foto bukti kalau salah upload (file lama dipindah ke trash, tercatat di audit)
-   - Catatan admin per transaksi
-
-3. **Basecamp / Spot cukur** → tambah, edit, nonaktifkan (jangan hapus permanen kalau sudah dipakai transaksi)
-
-4. **Periode & hari cukur** → tambah/edit periode, tanggal mulai–selesai, hari cukur, basecamp yang berlaku, kuota, buka/tutup periode. Tampilkan jumlah order yang sudah masuk vs kuota.
-
-5. **Paket cukur** → tambah, edit nama/harga/deskripsi/durasi, atur urutan tampil, aktif/nonaktif. Perubahan harga tidak mengubah transaksi lama (harga disimpan di transaksi saat order).
-
-6. **Saldo**
-   - Saldo saat ini ditampilkan besar di atas
-   - Buku kas: semua MASUK/KELUAR, dengan filter tanggal dan kategori
-   - Input manual pemasukan/pengeluaran (misal beli pisau cukur, transport ke basecamp)
-   - Kolom saldo_akhir dihitung berurutan
-
-7. **Audit trail**
-   - Daftar semua aksi: siapa, kapan, apa, entitas mana
-   - Bisa dibuka untuk melihat perubahan sebelum → sesudah (tampilkan hanya field yang berubah)
-   - Filter berdasarkan aksi dan tanggal
-   - Audit log hanya bisa ditambah, tidak bisa diedit atau dihapus dari aplikasi
-
-8. **Notifikasi WA**
-   - Isi token provider (disimpan ke Script Properties, ditampilkan tersamar)
-   - Nomor WA admin untuk menerima notifikasi order baru
-   - Template pesan yang bisa diedit, dengan variabel: `{nama}`, `{no_trx}`, `{basecamp}`, `{periode}`, `{paket}`, `{harga}`, `{link_bukti}`, `{nama_usaha}`
-   - Template default (tulis dengan bahasa lisan yang wajar, jangan kaku):
-     - Order baru → ke pelanggan dan ke admin
-     - Pembayaran lunas → ke pelanggan
-     - Bukti cukur sudah diupload → ke pelanggan
-   - Tombol "Kirim tes"
-   - Riwayat pengiriman dari NotifLog (berhasil/gagal + respons)
-   - Kalau token belum diisi atau pengiriman gagal, aplikasi tetap jalan normal (notifikasi tidak boleh menggagalkan transaksi). Sebagai cadangan, tampilkan tombol link `wa.me` berisi pesan yang sudah jadi.
-
-## Desain UI — JANGAN terlihat seperti AI template
-
-Larangan keras:
-- Tidak ada gradien ungu/biru, glassmorphism, blur latar, glow, atau neon
-- Tidak ada emoji sebagai ikon, tidak ada ✨ 🚀 💈 dan sejenisnya
-- Tidak ada hero besar dengan judul gradien di tengah dan tagline basa-basi
-- Tidak semua elemen jadi kartu bersudut bulat besar dengan bayangan tebal
-- Tidak ada kalimat khas AI: "Seamless", "Elevate your style", "Tingkatkan pengalaman Anda", "Selamat datang di masa depan"
-
-Arah visual: **barbershop lama ketemu struk/tiket cetak** — tegas, rapi, terasa dibuat orang.
-- **Font**: judul pakai `Archivo` (weight 700–800, sedikit rapat), teks pakai `Archivo` 400–500, angka/no. transaksi/harga pakai `IBM Plex Mono`
-- **Warna light mode**: latar kertas hangat `#F3EFE7`, permukaan `#FBF9F4`, teks tinta `#1B1A17`, teks sekunder `#6B665C`, garis `#D9D2C3`, aksen merah barber `#B3261E`, hijau lunas `#2F6B3A`, kuning belum `#A36A00`
-- **Warna dark mode**: latar `#141311`, permukaan `#1D1B18`, teks `#ECE6DA`, teks sekunder `#9A9385`, garis `#34302A`, aksen `#E0533F`, hijau `#6FB07A`, kuning `#D9A441`
-- Sudut kecil (radius 4–6px), garis 1px untuk memisahkan bagian, bayangan hampir tidak ada
-- Satu elemen khas saja: strip garis diagonal merah-putih tipis (motif tiang barber) di header atau tepi atas halaman. Jangan diulang di mana-mana.
-- Kartu riwayat pelanggan dibuat mirip potongan tiket: no. transaksi pakai font mono, garis putus-putus pemisah, status dalam label kotak kecil
-- Tabel admin padat dan mudah dipindai (baris zebra halus, angka rata kanan, header sticky)
-- **Theme toggle**: default ikut `prefers-color-scheme`, bisa diganti manual, pilihan disimpan di `localStorage` (bungkus try/catch). Pakai CSS variables, tanpa kedip saat halaman dimuat.
-- Mobile-first: halaman pelanggan nyaman dipakai satu tangan di HP, tombol utama minimal 44px
-- Ikon: SVG inline sederhana dengan garis (stroke), dibuat sendiri, sedikit saja
-- State lengkap: loading (skeleton sederhana), kosong, error, sukses (toast kecil di bawah)
-
-**Copywriting**: bahasa Indonesia santai dan sopan, seperti tukang cukur langganan yang ngobrol. Contoh nada:
-- "Masukin nomor WA kamu dulu ya"
-- "Nomor ini belum pernah order. Yuk, langsung pilih jadwal cukurnya."
-- "Pesanan masuk. Nanti kami kabari lewat WA."
-- "Belum lunas" / "Sudah lunas" / "Sudah dicukur" / "Nunggu giliran"
-
-## README.md (wajib detail, langkah demi langkah)
-
-README berbahasa Indonesia dan memuat:
-
-1. Gambaran singkat aplikasi + daftar fitur
-2. Struktur folder dan fungsi tiap file
-3. **Instalasi cara manual (tanpa coding, bisa dari browser)**:
-   1. Buat Google Spreadsheet baru, beri nama
-   2. Menu **Ekstensi → Apps Script**
-   3. Buat file `.gs` dan `.html` satu per satu sesuai nama di folder `src/`, salin isinya (jelaskan cara membuat file HTML di editor: klik `+` → HTML, nama tanpa ekstensi)
-   4. Buka **Project Settings** → centang "Show appsscript.json", lalu salin isi `appsscript.json`
-   5. Pilih fungsi `setup` → **Run** → setujui izin (jelaskan layar "Google hasn't verified this app" → Advanced → Go to project)
-   6. Jalankan `setAdminPassword('passwordkamu')` sekali, lalu hapus password dari kode
-   7. **Project Settings → Script Properties**: isi `WA_PROVIDER` (fonnte) dan `WA_TOKEN`
-   8. **Deploy → New deployment → Web app**: Execute as **Me**, Who has access **Anyone**
-   9. Salin URL `/exec` untuk pelanggan dan `/exec?page=admin` untuk admin
-   10. Cara update kode: **Deploy → Manage deployments → Edit → Version: New version** (URL tetap sama)
-4. **Instalasi pakai clasp** (untuk yang terbiasa terminal): `npm i -g @google/clasp`, `clasp login`, `clasp create --type sheets --rootDir src`, `clasp push`, `clasp deploy`
-5. Cara daftar dan ambil token **Fonnte** (sambungkan nomor WA lewat scan QR di dashboard Fonnte, salin token), plus catatan: pakai nomor khusus usaha, bukan nomor pribadi
-6. Cara upload project ke **GitHub**: buat repo baru → `git init`, `git add .`, `git commit`, `git remote add origin`, `git push`. Ingatkan untuk tidak meng-commit `.clasp.json` yang berisi scriptId (sudah ada di `.gitignore`)
-7. Batasan GAS yang perlu diketahui (kuota harian UrlFetch dan email, batas waktu eksekusi 6 menit, ukuran upload) dan tips mengatasinya
-8. Troubleshooting: halaman putih/error izin, foto tidak tampil, WA tidak terkirim, data tidak muncul setelah update (lupa bikin versi deployment baru)
-9. Checklist uji coba setelah instalasi
-
-## Kualitas kode
-
-- Komentar singkat dalam bahasa Indonesia di bagian penting saja
-- Semua fungsi server yang dipanggil client membalas format konsisten: `{ ok: true, data }` atau `{ ok: false, error: 'pesan yang bisa dibaca orang' }`
-- Escape semua teks yang dirender ke HTML (cegah XSS dari input nama/catatan)
-- Format Rupiah `Rp25.000`, tanggal format Indonesia (`Sab, 13 Des 2025`), zona waktu `Asia/Jakarta` di `appsscript.json`
-- Baca sheet sekali per request (`getDataRange().getValues()`), jangan baca per sel di dalam loop
-- `setup()` aman dijalankan berulang (tidak menimpa data yang sudah ada)
-- Sertakan data contoh: 3 basecamp, 2 periode, 4 paket (misal Cukur Reguler, Cukur + Keramas, Cukur Anak, Cukur + Shaving)
-
-## Urutan kerja
-
-1. Tampilkan dulu struktur folder dan skema sheet final
-2. Tulis semua file backend (`.gs`)
-3. Tulis semua file frontend (`.html`)
-4. Tulis README lengkap
-5. Terakhir, buat checklist uji manual: alur pelanggan baru, pelanggan lama, edit paket, set lunas, batal lunas, upload bukti, filter dashboard, saldo, audit, notif WA gagal/berhasil, ganti tema
+1. **Satu tugas per sesi.** "Tambah fitur diskon" lebih baik daripada "tambah diskon, ganti warna, dan perbaiki notifikasi". Kalau dicampur, perubahannya susah dicek dan susah dibatalkan.
+2. **Sebut contoh nyata.** "Paket Cukur + Keramas Rp35.000 diskon 10% jadi Rp31.500" jauh lebih jelas daripada "bisa diskon".
+3. **Tulis kriteria selesai.** AI cenderung berhenti di "kodenya jadi". Kriteria yang bisa dicek memaksanya menguji alur sampai ujung.
+4. **Lampirkan screenshot** kalau soal tampilan. Lingkari bagian yang mau diubah.
+5. **Minta rencana dulu untuk perubahan besar.** Tambahkan: "Jelaskan rencana dan file yang akan diubah, tunggu persetujuan saya sebelum menulis kode." Cocok untuk fitur yang menyentuh database (kolom/sheet baru).
+6. **Sebut versi yang sedang jalan.** Kalau ada bug di web yang sudah live, tulis langkah untuk memunculkan bug, apa yang terjadi, dan apa yang seharusnya terjadi. Tempel juga pesan error dari menu **Executions** di Apps Script.
+7. **Jangan minta "buat ulang dari awal".** Project ini sudah teruji. Minta perubahan spesifik saja supaya fitur lama tidak rusak.

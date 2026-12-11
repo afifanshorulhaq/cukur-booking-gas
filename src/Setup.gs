@@ -28,8 +28,8 @@ function setup() {
     sh.getRange(1, 1, 1, headers.length)
       .setValues([headers])
       .setFontWeight('bold')
-      .setBackground('#1B1A17')
-      .setFontColor('#F3EFE7');
+      .setBackground('#2A2C25')
+      .setFontColor('#ECEDE8');
     sh.setFrozenRows(1);
   });
 

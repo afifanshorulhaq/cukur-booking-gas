@@ -1,6 +1,6 @@
-# Booking Cukur Online (Google Apps Script)
+# The Punkas: Booking Cukur Online (Google Apps Script)
 
-Web app booking cukur rambut keliling. Tukang cukur datang ke beberapa **basecamp/spot** pada **periode** tertentu. Pelanggan booking lewat HP, admin mengelola semuanya dari satu dashboard.
+Web app booking cukur rambut keliling untuk **The Punkas Hairs Style Studio's**. Tukang cukur datang ke beberapa **Spot Cukur** pada **periode** tertentu. Pelanggan booking lewat HP, admin mengelola semuanya dari satu dashboard.
 
 Semuanya jalan di akun Google kamu sendiri. Tidak butuh server, hosting, atau database berbayar:
 
@@ -9,15 +9,17 @@ Semuanya jalan di akun Google kamu sendiri. Tidak butuh server, hosting, atau da
 - **Google Drive**: tempat simpan foto bukti cukur
 - **Fonnte / Wablas**: kirim notifikasi WhatsApp (opsional)
 
-| Pelanggan: form order | Pelanggan: riwayat (mode gelap) |
-|---|---|
-| ![Form order](docs/screenshots/pelanggan-form.png) | ![Riwayat](docs/screenshots/pelanggan-riwayat-gelap.png) |
+| Layar pembuka | Layar pertama | Form order | Riwayat (gelap) |
+|---|---|---|---|
+| ![Splash](docs/screenshots/pelanggan-splash-gelap.png) | ![Awal](docs/screenshots/pelanggan-awal.png) | ![Form](docs/screenshots/pelanggan-form.png) | ![Riwayat](docs/screenshots/pelanggan-riwayat-gelap.png) |
+
+![Login admin](docs/screenshots/admin-login.png)
 
 ![Dashboard admin](docs/screenshots/admin-dashboard.png)
 
-![Detail transaksi](docs/screenshots/admin-detail-transaksi.png)
+![Detail transaksi (gelap)](docs/screenshots/admin-detail-gelap.png)
 
-> Di screenshot ini font cadangan yang tampil. Setelah di-deploy, halaman memakai font Archivo dan IBM Plex Mono dari Google Fonts.
+> Di screenshot ini font cadangan yang tampil. Setelah di-deploy, halaman memakai font Zilla Slab, Oswald, Archivo, dan IBM Plex Mono dari Google Fonts.
 
 ---
 
@@ -53,6 +55,28 @@ Tampilan punya **mode terang dan gelap**. Awalnya ikut setelan HP, lalu bisa dig
 
 ---
 
+## Tema & logo The Punkas
+
+- **Warna** diambil dari logo: kertas pucat `#ECEDE8`, hijau sage gravir `#5E6453`, tinta zaitun gelap `#2A2C25`. Mode gelap memakai versi gelap dari palet yang sama. Semua warna ada di bagian `:root` file `Styles.html`.
+- **Ornamen**: pita arsir tipis di atas halaman, meniru pola arsir gravir pada logo.
+- **Font**: Zilla Slab untuk judul, Oswald untuk label huruf kapital berjarak (seperti tulisan *HAIRS STYLE STUDIO'S*), Archivo untuk teks, IBM Plex Mono untuk angka.
+- **Logo tampil di**:
+  - layar pembuka saat web pertama kali dibuka (lebih lama di kunjungan pertama, singkat saat dimuat ulang)
+  - layar pertama pelanggan (input nomor WA)
+  - header kecil di halaman berikutnya
+  - halaman login dan sidebar admin
+
+### Mengganti logo
+
+Logo disimpan di `src/Logo.html` sebagai teks *data URI* (`data:image/png;base64,...`), karena Apps Script tidak bisa menyajikan file gambar biasa.
+
+1. Siapkan logo PNG persegi, latar transparan di luar lingkaran, ukuran sekitar 400×400 px (usahakan di bawah 60 KB).
+2. Ubah ke Base64, misalnya lewat [base64.guru/converter/encode/image](https://base64.guru/converter/encode/image) dengan format output **Data URI**.
+3. Ganti seluruh isi `Logo.html` dengan hasilnya (satu baris, diawali `data:image/png;base64,`).
+4. Simpan, lalu buat versi deployment baru.
+
+---
+
 ## Struktur folder
 
 ```
@@ -71,13 +95,14 @@ cukur-booking-gas/
     ├── Auth.gs            → login admin, sesi, reset & ganti password
     ├── Db.gs              → baca/tulis Google Sheets, pengaturan, format
     ├── Customer.gs        → API halaman pelanggan
-    ├── Admin.gs           → API halaman admin (dashboard, transaksi, master data)
+    ├── AdminApi.gs        → API halaman admin (dashboard, transaksi, master data)
     ├── Ledger.gs          → saldo / buku kas
     ├── Audit.gs           → audit trail
     ├── WhatsApp.gs        → kirim WA (Fonnte/Wablas), template, log
     ├── Index.html         → halaman pelanggan
     ├── Admin.html         → halaman admin
-    ├── Styles.html        → CSS (terang + gelap)
+    ├── Styles.html        → CSS (terang + gelap, palet The Punkas)
+    ├── Logo.html          → logo The Punkas dalam bentuk data URI
     ├── JsCommon.html      → JavaScript bersama
     ├── JsCustomer.html    → JavaScript halaman pelanggan
     └── JsAdmin.html       → JavaScript halaman admin
@@ -115,7 +140,7 @@ Untuk file `.gs` lainnya:
 2. Ketik namanya **tanpa** `.gs`, misalnya `Setup`.
 3. Tempel isinya dari folder `src/`.
 
-Ulangi untuk: `Setup`, `Auth`, `Db`, `Customer`, `Admin`, `Ledger`, `Audit`, `WhatsApp`.
+Ulangi untuk: `Setup`, `Auth`, `Db`, `Customer`, `AdminApi`, `Ledger`, `Audit`, `WhatsApp`.
 
 > Tips menyalin dari GitHub: buka file-nya, klik tombol **Raw**, pilih semua (Ctrl/Cmd + A), salin, lalu tempel di editor. Bisa juga pakai ikon **Copy raw file** di kanan atas tampilan file.
 
@@ -125,9 +150,9 @@ Ulangi untuk: `Setup`, `Auth`, `Db`, `Customer`, `Admin`, `Ledger`, `Audit`, `Wh
 2. Ketik namanya **tanpa** `.html`, misalnya `Index`. Nama harus persis sama, termasuk huruf besar-kecil.
 3. Hapus isi bawaan, tempel isinya dari folder `src/`.
 
-Ulangi untuk: `Index`, `Admin`, `Styles`, `JsCommon`, `JsCustomer`, `JsAdmin`.
+Ulangi untuk: `Index`, `Admin`, `Styles`, `Logo`, `JsCommon`, `JsCustomer`, `JsAdmin`.
 
-Setelah selesai, harus ada **9 file .gs** dan **6 file .html**.
+Setelah selesai, harus ada **9 file .gs** dan **7 file .html**.
 
 ### 5. Salin `appsscript.json`
 
@@ -193,8 +218,8 @@ clasp login
 #    https://script.google.com/home/usersettings → Google Apps Script API: ON
 
 # 3. Clone repo ini dan masuk ke folder project
-git clone -b cukur-booking-gas https://github.com/bambangdjuniarto1-oss/Bbg.git
-cd Bbg/cukur-booking-gas
+git clone https://github.com/afifanshorulhaq/cukur-booking-gas.git
+cd cukur-booking-gas
 
 # 4. Buat project baru yang menempel ke spreadsheet baru
 clasp create --type sheets --title "Booking Cukur" --rootDir src
@@ -243,20 +268,25 @@ Variabel template yang bisa dipakai: `{nama}`, `{wa}`, `{no_trx}`, `{basecamp}`,
 
 ---
 
-## Upload project ke GitHub
+## Repo: GitHub + GitLab
 
-Project ini sekarang ada di repo `bambangdjuniarto1-oss/Bbg`, branch `cukur-booking-gas`, folder `cukur-booking-gas/`. Kalau mau dipisah jadi repo sendiri:
+Repo utama ada di dua tempat:
 
-1. Buat repo baru di [github.com/new](https://github.com/new), misalnya `cukur-booking-gas`. Jangan centang "Add a README".
-2. Salin folder `cukur-booking-gas/` ke tempat baru, lalu dari dalam folder itu jalankan:
+- GitHub: `https://github.com/afifanshorulhaq/cukur-booking-gas`
+- GitLab: `https://gitlab.com/afifanshor/cukur-booking-gas`
+
+Pasang keduanya sebagai remote supaya sekali kerja bisa push ke dua-duanya:
 
 ```bash
-git init
+git clone https://github.com/afifanshorulhaq/cukur-booking-gas.git
+cd cukur-booking-gas
+git remote add gitlab https://gitlab.com/afifanshor/cukur-booking-gas.git
+
+# setiap selesai mengubah kode
 git add .
-git commit -m "Booking cukur online - versi awal"
-git branch -M main
-git remote add origin https://github.com/USERNAME/cukur-booking-gas.git
-git push -u origin main
+git commit -m "Jelaskan perubahannya"
+git push origin main
+git push gitlab main
 ```
 
 Jangan commit `.clasp.json`, token WA, atau password. Token dan password disimpan di **Script Properties** Apps Script, bukan di kode, jadi aman.

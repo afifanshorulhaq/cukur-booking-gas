@@ -203,7 +203,7 @@
   }
 
   var TRX_COLS = [
-    ['id', 'No. order'], ['tanggal_order', 'Tgl order'], ['nama', 'Nama'], ['wa', 'WA'], ['basecamp_nama', 'Basecamp'],
+    ['id', 'No. order'], ['tanggal_order', 'Tgl order'], ['nama', 'Nama'], ['wa', 'WA'], ['basecamp_nama', 'Spot Cukur'],
     ['periode_nama', 'Periode'], ['paket_nama', 'Paket'], ['harga', 'Harga'], ['status_bayar', 'Bayar'], ['status_cukur', 'Cukur']
   ];
 
@@ -647,7 +647,7 @@
       $('#l-table').innerHTML = '<table class="tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th>Ref</th><th class="num">Nominal</th><th class="num">Saldo</th><th>Oleh</th></tr></thead><tbody>' +
         r.rows.map(function (x) {
           var plus = x.tipe === 'MASUK';
-          return '<tr><td>' + esc(tglJam(x.tanggal)) + '</td><td>' + (plus ? '<span class="tag tag-ok">Masuk</span>' : '<span class="tag tag-accent">Keluar</span>') + '</td>' +
+          return '<tr><td>' + esc(tglJam(x.tanggal)) + '</td><td>' + (plus ? '<span class="tag tag-ok">Masuk</span>' : '<span class="tag tag-danger">Keluar</span>') + '</td>' +
             '<td>' + esc(x.kategori) + '</td><td class="wrap">' + esc(x.keterangan) + '</td>' +
             '<td>' + (x.ref_trx_id ? '<button class="link mono small" data-trx="' + esc(x.ref_trx_id) + '">' + esc(x.ref_trx_id) + '</button>' : '') + '</td>' +
             '<td class="num ' + (plus ? 'plus' : 'minus') + '">' + (plus ? '+' : '-') + rupiah(x.nominal) + '</td>' +
@@ -758,7 +758,7 @@
         (w.log.length ? '<div class="tbl-wrap" style="border:0;max-height:50vh"><table class="tbl"><thead><tr><th>Waktu</th><th>Tujuan</th><th>Template</th><th>Status</th><th>Respons</th></tr></thead><tbody>' +
           w.log.map(function (l) {
             return '<tr><td>' + esc(tglJam(l.waktu)) + '</td><td class="mono">' + esc(waTampil(l.tujuan)) + '</td><td>' + esc(l.template) + '</td>' +
-              '<td>' + (l.status === 'TERKIRIM' ? '<span class="tag tag-ok">Terkirim</span>' : '<span class="tag tag-accent">Gagal</span>') + '</td>' +
+              '<td>' + (l.status === 'TERKIRIM' ? '<span class="tag tag-ok">Terkirim</span>' : '<span class="tag tag-danger">Gagal</span>') + '</td>' +
               '<td class="wrap small muted mono">' + esc(String(l.respons).slice(0, 160)) + '</td></tr>';
           }).join('') + '</tbody></table></div>' : '<div class="panel-body muted">Belum ada pengiriman.</div>') +
         '</div>';
