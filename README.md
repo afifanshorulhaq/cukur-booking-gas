@@ -40,14 +40,24 @@ Semuanya jalan di akun Google kamu sendiri. Tidak butuh server, hosting, atau da
 | Menu | Isi |
 |---|---|
 | Dashboard | Filter periode, basecamp, status bayar, status cukur, rentang tanggal order. Angka ringkas, rekap per basecamp & per paket, tabel transaksi (cari + urutkan), export CSV ke Drive |
-| Detail transaksi | Ganti paket (hanya sebelum lunas), set lunas (metode + nominal), batalkan lunas (wajib alasan), upload/ganti foto bukti cukur, catatan admin, batalkan order, riwayat perubahan |
+| Detail transaksi | Ganti paket (hanya sebelum lunas), set lunas (metode + nominal), batalkan lunas (wajib alasan), **ingatkan bayar lewat WA**, upload/ganti foto bukti cukur, catatan admin, batalkan order, riwayat perubahan |
 | Basecamp / spot | Tambah, ubah, aktif/nonaktif, hapus (kalau belum dipakai transaksi) |
 | Periode & hari cukur | Tanggal mulai–selesai, hari & jam cukur, basecamp yang dilayani, kuota, buka/tutup |
 | Paket cukur | Nama, harga, deskripsi, durasi, urutan tampil, aktif/nonaktif |
 | Saldo | Buku kas otomatis (masuk saat set lunas, koreksi saat batal lunas) + catat pemasukan/pengeluaran manual |
 | Audit trail | Semua aksi tercatat: siapa, kapan, apa, data sebelum → sesudah. Tidak bisa diedit atau dihapus dari aplikasi |
-| Notifikasi WA | Token gateway, nomor WA admin, 4 template pesan yang bisa diedit, kirim tes, riwayat pengiriman |
-| Pengaturan | Nama usaha, info cara bayar, link aplikasi, ganti password admin |
+| Notifikasi WA | Token gateway, nomor WA admin, 5 template pesan yang bisa diedit (termasuk template penagihan), kirim tes, riwayat pengiriman |
+| Pengaturan | Nama usaha, info cara bayar, link aplikasi, ganti password admin, tombol **Jalankan setup** untuk merawat database |
+
+### Ingatkan bayar
+
+Di detail transaksi yang **belum lunas** ada bagian **Ingatkan bayar**:
+
+- **Tagih lewat WhatsApp**: membuka WhatsApp di HP/laptop admin dengan pesan tagihan yang sudah terisi. Tinggal tekan kirim. Bisa dipakai tanpa token gateway.
+- **Kirim otomatis**: mengirim pesan yang sama lewat Fonnte/Wablas. Aktif kalau token WA sudah diisi.
+- **Lihat / ubah pesan**: isi pesan bisa disesuaikan dulu untuk satu pelanggan sebelum dikirim.
+
+Isi awal pesan diambil dari template **Pengingat bayar** di menu Notifikasi WA. Setiap pengingat dicatat (berapa kali dan kapan terakhir), muncul di tabel dashboard sebagai "2x diingatkan", dan tercatat di audit trail.
 
 Notifikasi WA otomatis terkirim saat **order baru** (ke pelanggan dan admin), **set lunas**, dan **upload bukti cukur**. Kalau WA gagal terkirim, transaksi tetap jalan, dan admin dapat tombol `wa.me` untuk kirim manual.
 
@@ -202,6 +212,8 @@ Setiap kali kode diubah, perubahan **belum** tampil di link `/exec` sampai deplo
 3. Di **Version**, pilih **New version** → **Deploy**.
 
 URL-nya tetap sama.
+
+4. Buka halaman admin → **Pengaturan** → **Jalankan setup**. Langkah ini menambahkan kolom, sheet, atau template WA baru yang dibutuhkan versi kode terbaru. Data yang sudah ada tidak diubah.
 
 ---
 
@@ -358,6 +370,9 @@ Akun Google Workspace kamu dibatasi admin organisasi. Pakai akun Gmail biasa, at
 - [ ] Buka Audit trail → semua aksi di atas tercatat, klik baris untuk lihat perubahan
 - [ ] Isi token WA, kirim tes → pesan masuk
 - [ ] Ganti tema terang/gelap di halaman pelanggan dan admin
+- [ ] Buka order belum lunas → **Tagih lewat WhatsApp** → WhatsApp terbuka dengan pesan tagihan, dan hitungan pengingat bertambah
+- [ ] Ubah template **Pengingat bayar** di menu Notifikasi WA → pesan di detail transaksi ikut berubah
+- [ ] Klik **Jalankan setup** di menu Pengaturan → muncul laporan, data lama tetap utuh
 - [ ] Ganti password admin dari menu Pengaturan
 
 ---

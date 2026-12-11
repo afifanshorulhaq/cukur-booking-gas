@@ -129,6 +129,8 @@
     .checks { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); }
     .logo { background-image: url('<?!= include('Logo'); ?>'); }
     .brand-id { display: flex; align-items: center; gap: 12px; }
+    .remind-edit summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+    .remind-edit[open] summary { color: var(--ink); }
     .side-brand b { font-family: 'Zilla Slab', Georgia, serif; font-weight: 700; font-size: 17px; }
     .login .logo-md { display: block; width: 150px; height: 150px; margin: 0 auto 18px; }
     .login > .label, .login h1 { display: block; text-align: center; }

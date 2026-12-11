@@ -12,7 +12,8 @@ var SCHEMA = {
   Pelanggan: ['wa', 'nama', 'basecamp_terakhir', 'pertama_order', 'total_order'],
   Transaksi: ['id', 'tanggal_order', 'wa', 'nama', 'basecamp_id', 'periode_id', 'paket_id', 'paket_nama', 'harga',
     'status_bayar', 'tanggal_lunas', 'metode_bayar', 'nominal_bayar', 'status_cukur', 'bukti_cukur_file_id',
-    'bukti_cukur_url', 'tanggal_cukur', 'catatan_admin', 'diubah_pada'],
+    'bukti_cukur_url', 'tanggal_cukur', 'catatan_admin', 'diubah_pada',
+    'terakhir_diingatkan', 'jumlah_pengingat'], // kolom baru selalu di akhir
   Saldo: ['id', 'tanggal', 'tipe', 'kategori', 'nominal', 'keterangan', 'ref_trx_id', 'saldo_akhir', 'oleh'],
   AuditLog: ['waktu', 'aktor', 'aksi', 'entitas', 'entitas_id', 'data_sebelum', 'data_sesudah'],
   NotifLog: ['waktu', 'tujuan', 'template', 'status', 'respons'],
@@ -20,7 +21,7 @@ var SCHEMA = {
 };
 
 // Kolom angka dan boolean. Selain ini dianggap teks.
-var NUMERIC_FIELDS = { harga: 1, kuota: 1, durasi_menit: 1, urutan: 1, total_order: 1, nominal: 1, nominal_bayar: 1, saldo_akhir: 1 };
+var NUMERIC_FIELDS = { harga: 1, kuota: 1, durasi_menit: 1, urutan: 1, total_order: 1, nominal: 1, nominal_bayar: 1, saldo_akhir: 1, jumlah_pengingat: 1 };
 var BOOL_FIELDS = { aktif: 1 };
 
 var _ssCache = null;
@@ -167,7 +168,8 @@ var DEFAULT_SETTINGS = {
   tpl_order_pelanggan: 'Halo {nama}, pesanan cukur kamu sudah masuk.\n\nNo. order: {no_trx}\nSpot cukur: {basecamp}\nJadwal: {periode}\nPaket: {paket} ({harga})\n\n{info_bayar}\n\nMakasih,\n{nama_usaha}',
   tpl_order_admin: 'Order baru {no_trx}\n{nama} - {wa}\n{basecamp} / {periode}\n{paket} {harga}',
   tpl_lunas: 'Halo {nama}, pembayaran order {no_trx} sebesar {nominal} sudah kami terima. Sampai ketemu di {basecamp} ya.\n\n{nama_usaha}',
-  tpl_bukti: 'Halo {nama}, cukurnya sudah beres. Foto hasilnya bisa dilihat di sini:\n{link_bukti}\n\nMakasih sudah cukur bareng {nama_usaha}.'
+  tpl_bukti: 'Halo {nama}, cukurnya sudah beres. Foto hasilnya bisa dilihat di sini:\n{link_bukti}\n\nMakasih sudah cukur bareng {nama_usaha}.',
+  tpl_tagihan: 'Halo {nama}, mau ngingetin soal pembayaran order cukur kamu ya.\n\nNo. order: {no_trx}\nPaket: {paket} ({harga})\nSpot cukur: {basecamp}\nJadwal: {periode}\n\n{info_bayar}\n\nKalau sudah bayar, abaikan pesan ini dan kabari kami ya. Makasih!\n{nama_usaha}'
 };
 
 function getSettings_() {

@@ -139,6 +139,7 @@ function adminWaSettings_() {
     tpl_order_admin: s.tpl_order_admin,
     tpl_lunas: s.tpl_lunas,
     tpl_bukti: s.tpl_bukti,
+    tpl_tagihan: s.tpl_tagihan,
     log: readAll_('NotifLog').reverse().slice(0, 100).map(clean_)
   };
 }
@@ -152,13 +153,11 @@ function adminWaSave_(p) {
   props.setProperty('WA_BASE_URL', String(p.base_url || '').trim());
   var waAdmin = p.wa_admin ? normalizeWa_(p.wa_admin) : '';
   var before = getSettings_();
-  var upd = {
-    wa_admin: waAdmin,
-    tpl_order_pelanggan: String(p.tpl_order_pelanggan || ''),
-    tpl_order_admin: String(p.tpl_order_admin || ''),
-    tpl_lunas: String(p.tpl_lunas || ''),
-    tpl_bukti: String(p.tpl_bukti || '')
-  };
+  var upd = { wa_admin: waAdmin };
+  // Hanya template yang dikirim browser yang diubah; yang tidak dikirim tetap.
+  ['tpl_order_pelanggan', 'tpl_order_admin', 'tpl_lunas', 'tpl_bukti', 'tpl_tagihan'].forEach(function (k) {
+    if (p[k] !== undefined && p[k] !== null) upd[k] = String(p[k]);
+  });
   setSettings_(upd);
   audit_('admin', 'UBAH_NOTIF_WA', 'Pengaturan', 'wa', {
     provider: cfgLama.provider, wa_admin: before.wa_admin
@@ -173,4 +172,10 @@ function adminWaTest_(p) {
   var r = sendWhatsApp(nomor, pesan);
   logNotif_(nomor, 'tes', r);
   return { ok: r.ok, respons: r.respons, link: waLink_(nomor, pesan) };
+}
+
+/** Isi pesan tagihan untuk satu transaksi, dari template tpl_tagihan. */
+function pesanTagihan_(trx) {
+  var s = getSettings_();
+  return renderTemplate_(s.tpl_tagihan, trxVars_(trx, s));
 }

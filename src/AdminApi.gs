@@ -17,6 +17,9 @@ function adminApi_() {
     trxUploadBukti: adminTrxUploadBukti_,
     trxCatatan: adminTrxCatatan_,
     trxBatal: adminTrxBatal_,
+    trxRemind: adminTrxRemind_,
+
+    runSetup: adminRunSetup_,
 
     basecampSave: function (p) { return saveMaster_('Basecamp', p); },
     basecampDelete: function (p) { return deleteMaster_('Basecamp', p.id, 'basecamp_id'); },
@@ -128,7 +131,7 @@ function csvCell_(v) {
 function adminExportCsv_(f) {
   var rows = filterTrx_(f);
   var cols = ['id', 'tanggal_order', 'nama', 'wa', 'basecamp_nama', 'periode_nama', 'paket_nama', 'harga',
-    'status_bayar', 'metode_bayar', 'nominal_bayar', 'tanggal_lunas', 'status_cukur', 'tanggal_cukur', 'bukti_cukur_url', 'catatan_admin'];
+    'status_bayar', 'metode_bayar', 'nominal_bayar', 'tanggal_lunas', 'status_cukur', 'tanggal_cukur', 'bukti_cukur_url', 'terakhir_diingatkan', 'jumlah_pengingat', 'catatan_admin'];
   var lines = [cols.join(',')];
   rows.forEach(function (r) { lines.push(cols.map(function (c) { return csvCell_(r[c]); }).join(',')); });
   var name = 'export-transaksi-' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd-HHmm') + '.csv';
@@ -155,7 +158,54 @@ function trxOut_(t) {
 
 function adminTrxDetail_(p) {
   var t = getTrx_(p.id);
-  return { trx: trxOut_(t), audit: auditFor_(t.id), paket: readAll_('Paket').map(clean_) };
+  var out = { trx: trxOut_(t), audit: auditFor_(t.id), paket: readAll_('Paket').map(clean_) };
+  if (t.status_bayar === 'BELUM') {
+    out.tagihan = { pesan: pesanTagihan_(t), gateway: !!waConfig_().token };
+  }
+  return out;
+}
+
+/**
+ * Ingatkan bayar satu transaksi.
+ *   mode 'gateway' -> kirim otomatis lewat Fonnte/Wablas
+ *   mode 'manual'  -> admin membuka wa.me sendiri; di sini hanya dicatat
+ * pesan boleh diubah admin sebelum dikirim; kalau kosong pakai template.
+ */
+function adminTrxRemind_(p) {
+  var t0 = getTrx_(p.id);
+  if (t0.status_bayar !== 'BELUM') throw userError_('Pengingat hanya untuk order yang belum lunas.');
+  var pesan = String(p.pesan || '').trim() || pesanTagihan_(t0);
+  if (pesan.length > 3000) throw userError_('Pesannya kepanjangan. Maksimal 3000 karakter.');
+  var mode = p.mode === 'gateway' ? 'gateway' : 'manual';
+
+  var kirim = { ok: true, respons: 'Dibuka manual lewat wa.me' };
+  if (mode === 'gateway') {
+    kirim = sendWhatsApp(t0.wa, pesan);
+    logNotif_(t0.wa, 'tpl_tagihan', kirim);
+    if (!kirim.ok) {
+      return { ok: false, respons: kirim.respons, link: waLink_(t0.wa, pesan), trx: trxOut_(t0) };
+    }
+  } else {
+    logNotif_(t0.wa, 'tpl_tagihan (manual)', { ok: true, respons: 'Admin membuka wa.me' });
+  }
+
+  var t = withLock_(function () {
+    var t = getTrx_(p.id);
+    var before = clean_(t);
+    t.terakhir_diingatkan = nowStr_();
+    t.jumlah_pengingat = (Number(t.jumlah_pengingat) || 0) + 1;
+    update_('Transaksi', t);
+    audit_('admin', 'INGATKAN_BAYAR', 'Transaksi', t.id, before, t);
+    return t;
+  });
+  return { ok: true, respons: kirim.respons, link: waLink_(t.wa, pesan), trx: trxOut_(t) };
+}
+
+/** Tombol "Jalankan setup" di menu Pengaturan. Aman diulang: data lama tidak ditimpa. */
+function adminRunSetup_() {
+  var laporan = setupInti_({ dataContoh: false, dariAdmin: true });
+  audit_('admin', 'JALANKAN_SETUP', 'Sistem', '', null, laporan);
+  return laporan;
 }
 
 function adminTrxEditPaket_(p) {

@@ -232,7 +232,8 @@
           '<td class="mono">' + esc(t.id) + '</td><td>' + esc(tglJam(t.tanggal_order)) + '</td><td>' + esc(t.nama) + '</td>' +
           '<td class="mono">' + esc(waTampil(t.wa)) + '</td><td>' + esc(t.basecamp_nama) + '</td><td>' + esc(t.periode_nama) + '</td>' +
           '<td>' + esc(t.paket_nama) + '</td><td class="num">' + rupiah(t.harga) + '</td>' +
-          '<td>' + tagBayar(t.status_bayar) + '</td><td>' + tagCukur(t.status_cukur) + '</td></tr>';
+          '<td>' + tagBayar(t.status_bayar) + (t.status_bayar === 'BELUM' && Number(t.jumlah_pengingat) ? ' <span class="small muted" title="Terakhir ' + esc(tglJam(t.terakhir_diingatkan)) + '">' + Number(t.jumlah_pengingat) + 'x diingatkan</span>' : '') +
+          '</td><td>' + tagCukur(t.status_cukur) + '</td></tr>';
       }).join('') + '</tbody></table>';
     $('#trx-table').onclick = function (e) {
       var th = e.target.closest('[data-sort]');
@@ -252,18 +253,18 @@
   function openTrx(id) {
     var m = openModal({ title: id, body: '<div class="skel" style="height:220px"></div>' });
     m.setAttribute('data-trx', id);
-    adm('trxDetail', { id: id }).then(function (r) { renderTrx(r.trx, r.paket, r.audit); })
+    adm('trxDetail', { id: id }).then(function (r) { renderTrx(r.trx, r.paket, r.audit, null, r.tagihan); })
       .catch(function (err) { if ($('.modal-body', m)) $('.modal-body', m).innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; });
   }
 
   function afterTrxChange(res, okMsg) {
     toast(okMsg);
     loadDash(true);
-    adm('trxDetail', { id: res.trx.id }).then(function (r) { renderTrx(r.trx, r.paket, r.audit, res.notif); });
+    adm('trxDetail', { id: res.trx.id }).then(function (r) { renderTrx(r.trx, r.paket, r.audit, res.notif, r.tagihan); });
     adm('bootstrap').then(function (d) { A.data = d; });
   }
 
-  function renderTrx(t, paket, audit, notif) {
+  function renderTrx(t, paket, audit, notif, tagihan) {
     // Hanya gambar ulang kalau modal yang terbuka masih modal transaksi ini.
     var modal = $('.modal[data-trx]');
     if (!modal || modal.getAttribute('data-trx') !== t.id) return;
@@ -320,6 +321,7 @@
         : '<p><b>' + esc(t.paket_nama) + '</b> <span class="mono">' + rupiah(t.harga) + '</span></p><p class="hint">' + (lunas ? 'Paket terkunci karena sudah lunas.' : '') + '</p>') +
       '</div>' +
       '<div class="dsec"><span class="label">Pembayaran</span>' + bayarHtml + '</div>' +
+      (belum && tagihan ? remindHtml(t, tagihan) : '') +
       '<div class="dsec"><span class="label">Bukti cukur</span>' + buktiHtml + '</div>' +
       '<div class="dsec"><span class="label">Catatan admin</span><textarea class="textarea" id="d-catatan" placeholder="Catatan internal, tidak terlihat pelanggan">' + esc(t.catatan_admin) + '</textarea>' +
       '<div style="margin-top:8px"><button class="btn btn-sm" id="d-simpan-catatan">Simpan catatan</button></div></div>' +
@@ -330,6 +332,7 @@
       }).join('') : '<li class="muted">Belum ada.</li>') + '</ul></div>';
 
     var on = function (sel, fn) { var el = $(sel, body); if (el) el.onclick = fn; };
+    if (belum && tagihan) bindRemind(t, body);
 
     on('#d-simpan-paket', function () {
       var btn = this; busy(btn, true);
@@ -381,6 +384,46 @@
     };
   }
 
+  /* ----- Ingatkan bayar ----- */
+
+  function waUrl(wa, pesan) { return 'https://wa.me/' + encodeURIComponent(wa) + '?text=' + encodeURIComponent(pesan); }
+
+  function remindHtml(t, tagihan) {
+    var n = Number(t.jumlah_pengingat) || 0;
+    var info = n ? 'Sudah diingatkan ' + n + 'x, terakhir ' + esc(tglJam(t.terakhir_diingatkan)) + '.' : 'Belum pernah diingatkan.';
+    return '<div class="dsec"><span class="label">Ingatkan bayar</span>' +
+      '<p class="small muted">' + info + '</p>' +
+      '<div class="row wrap" style="margin-top:10px">' +
+        '<a class="btn btn-sm btn-primary" id="d-remind-wa" target="_blank" rel="noopener" href="' + esc(waUrl(t.wa, tagihan.pesan)) + '">' + ICON.wa + 'Tagih lewat WhatsApp</a>' +
+        '<button class="btn btn-sm" id="d-remind-auto"' + (tagihan.gateway ? '' : ' disabled title="Isi token WA dulu di menu Notifikasi WA"') + '>Kirim otomatis</button>' +
+      '</div>' +
+      '<details class="remind-edit" style="margin-top:10px"><summary class="small">Lihat / ubah pesan</summary>' +
+        '<textarea class="textarea" id="d-tagihan" style="min-height:170px;margin-top:8px;font-size:14px">' + esc(tagihan.pesan) + '</textarea>' +
+        '<p class="hint">Isi awal diambil dari template <b>Pengingat bayar</b> di menu Notifikasi WA. Perubahan di sini hanya untuk pesan ini.</p>' +
+      '</details>' +
+      '<p class="hint" id="d-remind-msg">' + (tagihan.gateway ? '' : 'Kirim otomatis aktif setelah token WA diisi. Tombol WhatsApp tetap bisa dipakai.') + '</p>' +
+    '</div>';
+  }
+
+  function bindRemind(t, body) {
+    var ta = $('#d-tagihan', body), link = $('#d-remind-wa', body), msg = $('#d-remind-msg', body);
+    ta.oninput = function () { link.href = waUrl(t.wa, ta.value); };
+    // Tautan wa.me dibuka browser; di server cukup dicatat.
+    link.onclick = function () {
+      adm('trxRemind', { id: t.id, mode: 'manual', pesan: ta.value })
+        .then(function (r) { afterTrxChange(r, 'Pengingat dicatat.'); })
+        .catch(function (err) { toast(err.message, true); });
+    };
+    $('#d-remind-auto', body).onclick = function () {
+      var btn = this; busy(btn, true);
+      adm('trxRemind', { id: t.id, mode: 'gateway', pesan: ta.value }).then(function (r) {
+        if (r.ok) return afterTrxChange(r, 'Pengingat terkirim ke WhatsApp pelanggan.');
+        busy(btn, false);
+        msg.innerHTML = '<span style="color:var(--danger)">Gagal kirim otomatis: <span class="mono">' + esc(r.respons) + '</span>.</span> Pakai tombol <b>Tagih lewat WhatsApp</b> untuk kirim manual.';
+      }).catch(function (err) { busy(btn, false); toast(err.message, true); });
+    };
+  }
+
   // Lihat foto tanpa menutup detail transaksi: buka di tab baru.
   function showPhotoInline(fileId) {
     window.open('https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/view', '_blank', 'noopener');
@@ -402,7 +445,7 @@
   // Setelah "Nggak jadi", muat ulang detail supaya event tombol kembali terpasang.
   function renderTrxRebind() {
     var modal = $('.modal[data-trx]');
-    if (modal) adm('trxDetail', { id: modal.getAttribute('data-trx') }).then(function (r) { renderTrx(r.trx, r.paket, r.audit); });
+    if (modal) adm('trxDetail', { id: modal.getAttribute('data-trx') }).then(function (r) { renderTrx(r.trx, r.paket, r.audit, null, r.tagihan); });
   }
 
   function compressImage(file) {
@@ -427,7 +470,8 @@
     ORDER_BARU: 'Order baru', EDIT_PAKET: 'Paket diganti', SET_LUNAS: 'Ditandai lunas', BATAL_LUNAS: 'Lunas dibatalkan',
     BATAL_ORDER: 'Order dibatalkan', UPLOAD_BUKTI: 'Upload bukti cukur', GANTI_BUKTI: 'Ganti bukti cukur', UBAH_CATATAN: 'Catatan diubah',
     LOGIN: 'Admin masuk', GANTI_PASSWORD: 'Password diganti', SETUP: 'Setup sistem', KAS_MASUK: 'Kas masuk', KAS_KELUAR: 'Kas keluar',
-    UBAH_NOTIF_WA: 'Pengaturan WA diubah', UBAH_PENGATURAN: 'Pengaturan diubah'
+    UBAH_NOTIF_WA: 'Pengaturan WA diubah', UBAH_PENGATURAN: 'Pengaturan diubah',
+    INGATKAN_BAYAR: 'Diingatkan bayar', JALANKAN_SETUP: 'Setup dijalankan dari admin'
   };
   function labelAksi(a) {
     if (AKSI_LABEL[a]) return AKSI_LABEL[a];
@@ -723,7 +767,8 @@
     ['tpl_order_pelanggan', 'Order baru, ke pelanggan'],
     ['tpl_order_admin', 'Order baru, ke admin'],
     ['tpl_lunas', 'Pembayaran lunas, ke pelanggan'],
-    ['tpl_bukti', 'Bukti cukur diupload, ke pelanggan']
+    ['tpl_bukti', 'Bukti cukur diupload, ke pelanggan'],
+    ['tpl_tagihan', 'Pengingat bayar (tombol tagih), ke pelanggan']
   ];
   var VARS = ['{nama}', '{wa}', '{no_trx}', '{basecamp}', '{periode}', '{paket}', '{harga}', '{nominal}', '{link_bukti}', '{info_bayar}', '{nama_usaha}'];
 
@@ -824,6 +869,12 @@
       '<label class="field"><span class="label">Password baru (min. 6 karakter)</span><input class="input" type="password" id="p-baru" autocomplete="new-password"></label>' +
       '<div><button class="btn" id="p-pw">Ganti password</button></div>' +
       '</div></div>' +
+      '<div class="panel"><div class="panel-head"><h3>Perawatan server</h3></div><div class="panel-body stack">' +
+      '<p class="small">Jalankan setup setelah memperbarui kode, atau kalau ada sheet/kolom yang terhapus. ' +
+      'Yang dilakukan: membuat sheet dan kolom yang belum ada, menambah template WA baru, dan memastikan folder Drive bukti cukur ada.</p>' +
+      '<p class="hint" style="margin-top:6px">Aman dijalankan kapan saja. Data transaksi, saldo, pengaturan, dan password tidak ditimpa. Data contoh tidak ditambahkan.</p>' +
+      '<div><button class="btn" id="p-setup">Jalankan setup</button></div>' +
+      '</div></div>' +
       '</div>' +
       '</div>';
     $('#p-save').onclick = function () {
@@ -833,6 +884,33 @@
         A.data.settings = r;
         toast('Tersimpan. Nama usaha baru tampil setelah halaman dimuat ulang.');
       }).catch(function (err) { busy(btn, false); toast(err.message, true); });
+    };
+    $('#p-setup').onclick = function () {
+      var m = openModal({
+        title: 'Jalankan setup server?',
+        body: '<p>Sheet, kolom, template WA, dan folder Drive yang belum ada akan dibuat. Data yang sudah ada tidak diubah.</p>',
+        foot: '<button class="btn btn-ghost" data-close>Batal</button><button class="btn btn-primary" id="su-ok">Jalankan</button>'
+      });
+      $('#su-ok', m).onclick = function () {
+        var btn = this; busy(btn, true);
+        adm('runSetup').then(function (lap) {
+          var daftar = function (judul, arr) {
+            return '<dt>' + judul + '</dt><dd>' + (arr && arr.length ? esc(arr.join(', ')) : '<span class="muted">tidak ada</span>') + '</dd>';
+          };
+          $('.modal-head h3', m).textContent = 'Setup selesai';
+          $('.modal-body', m).innerHTML =
+            '<dl class="kv" style="grid-template-columns:130px 1fr">' +
+              daftar('Sheet baru', lap.sheet_baru) + daftar('Kolom baru', lap.kolom_baru) + daftar('Pengaturan baru', lap.pengaturan_baru) +
+              '<dt>Password</dt><dd>' + (lap.password_baru ? 'Dibuat baru, lihat Execution log di editor' : 'Tidak diubah') + '</dd>' +
+            '</dl>' +
+            '<div class="row wrap" style="margin-top:16px">' +
+              '<a class="btn btn-sm" target="_blank" rel="noopener" href="' + esc(lap.spreadsheet_url) + '">Buka database</a>' +
+              '<a class="btn btn-sm" target="_blank" rel="noopener" href="' + esc(lap.folder_url) + '">Buka folder bukti</a>' +
+            '</div>';
+          $('.modal-foot', m).innerHTML = '<button class="btn btn-primary" data-close>Tutup</button>';
+          adm('bootstrap').then(function (d) { A.data = d; });
+        }).catch(function (err) { busy(btn, false); toast(err.message, true); });
+      };
     };
     $('#p-pw').onclick = function () {
       var btn = this; busy(btn, true);
