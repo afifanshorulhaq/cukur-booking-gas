@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Styles'); ?>
+  <style>
+    .c-wrap { max-width: 560px; margin: 0 auto; padding: 0 18px; }
+    .c-head { display: flex; align-items: center; gap: 12px; padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .brand { flex: 1; min-width: 0; }
+    .brand-name { font-weight: 800; font-size: 17px; letter-spacing: .01em; text-transform: uppercase; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .c-main { padding-top: 26px; padding-bottom: 120px; min-height: 60vh; }
+    .c-foot { padding-top: 24px; padding-bottom: 32px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+    .lead { font-size: 16px; color: var(--muted); margin-top: 10px; max-width: 34ch; }
+    .sec { margin-top: 28px; }
+    .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+    .sec-no { font: 600 12px/1 'IBM Plex Mono', monospace; color: var(--accent); }
+    .sec-title { font-weight: 700; font-size: 15px; }
+    .backbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .backbar .btn { padding-left: 4px; }
+    .sched { border-top: 1px solid var(--line); }
+    .sched-row { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .sched-row .mono { flex: none; width: 124px; color: var(--muted); font-size: 13px; padding-top: 1px; }
+    .sumbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+    .sumbar .c-wrap { display: flex; align-items: center; gap: 14px; }
+    .sumbar .sum-txt { flex: 1; min-width: 0; }
+    .sumbar .sum-paket { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .notice { padding: 14px 16px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 14px; }
+    .list > * + * { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="pole" aria-hidden="true"></div>
+  <header class="c-wrap c-head">
+    <div class="brand">
+      <div class="brand-name"><?= namaUsaha ?></div>
+      <div class="brand-sub">Booking cukur di basecamp</div>
+    </div>
+    <span id="theme-slot"></span>
+  </header>
+
+  <main id="app" class="c-wrap c-main" aria-live="polite">
+    <div class="skel" style="height:34px;width:70%"></div>
+    <div class="skel" style="height:16px;width:85%;margin-top:14px"></div>
+    <div class="skel" style="height:46px;margin-top:30px"></div>
+    <div class="skel" style="height:46px;margin-top:12px"></div>
+  </main>
+
+  <footer class="c-wrap c-foot">
+    <span><?= namaUsaha ?></span>
+  </footer>
+
+  <?!= include('JsCommon'); ?>
+  <?!= include('JsCustomer'); ?>
+</body>
+</html>

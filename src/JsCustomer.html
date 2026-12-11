@@ -1,0 +1,331 @@
+<script>
+  /* ===== Halaman pelanggan ===== */
+
+  var S = {
+    katalog: null,   // basecamp, periode, paket, settings
+    profil: null,    // hasil cekWa
+    filter: 'semua',
+    form: {}         // pilihan di form order
+  };
+
+  var SID = (function () {
+    var k = 'cukur_sid', v = null;
+    try { v = sessionStorage.getItem(k); } catch (e) {}
+    if (!v) {
+      v = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { sessionStorage.setItem(k, v); } catch (e) {}
+    }
+    return v;
+  })();
+
+  var app = $('#app');
+  $('#theme-slot').outerHTML = THEME_BTN;
+
+  function waTampil(wa) {
+    var s = String(wa || '');
+    if (s.indexOf('62') === 0) s = '0' + s.slice(2);
+    return s.replace(/(\d{4})(\d{4})(\d+)/, '$1-$2-$3');
+  }
+
+  function scrollTop() { window.scrollTo(0, 0); }
+
+  function renderError(msg, retry) {
+    app.innerHTML =
+      '<h2>Halaman belum bisa dimuat</h2>' +
+      '<p class="lead">' + esc(msg) + '</p>' +
+      '<button class="btn btn-primary" style="margin-top:20px" id="retry">Coba lagi</button>';
+    $('#retry').onclick = retry;
+  }
+
+  /* ---------- 1. Input nomor WA ---------- */
+
+  function viewWa(prefill) {
+    var k = S.katalog;
+    var jadwal = k.periode.slice(0, 4).map(function (p) {
+      return '<div class="sched-row"><span class="mono">' + esc(rentangTgl(p.tanggal_mulai, p.tanggal_selesai)) + '</span>' +
+        '<span><b>' + esc(p.nama) + '</b>' + (p.hari_cukur ? '<br><span class="muted">' + esc(p.hari_cukur) + '</span>' : '') +
+        (p.penuh ? ' <span class="tag tag-off">penuh</span>' : '') + '</span></div>';
+    }).join('');
+
+    app.innerHTML =
+      '<h1>Booking cukur</h1>' +
+      '<p class="lead">Pilih basecamp sama jadwalnya, nanti tukang cukurnya yang datang.</p>' +
+      '<form id="f-wa" class="stack" style="margin-top:28px" novalidate>' +
+        '<label class="field"><span class="label">Nomor WhatsApp</span>' +
+          '<input class="input mono" id="in-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" value="' + esc(prefill || '') + '"></label>' +
+        '<p class="hint" style="margin-top:8px">Masukin nomor WA kamu dulu ya. Nomor ini dipakai buat kirim kabar pesanan dan buka riwayat order.</p>' +
+        '<button class="btn btn-primary btn-block" id="btn-wa" type="submit">Lanjut</button>' +
+      '</form>' +
+      (jadwal ? '<div class="sec"><div class="sec-head"><span class="label">Jadwal yang lagi buka</span></div><div class="sched">' + jadwal + '</div></div>' : '');
+
+    $('#f-wa').onsubmit = function (e) {
+      e.preventDefault();
+      var btn = $('#btn-wa'), wa = $('#in-wa').value.trim();
+      if (!wa) { toast('Nomor WA-nya diisi dulu ya.', true); return; }
+      busy(btn, true);
+      gas('apiCustomer', 'cekWa', { wa: wa, sid: SID }).then(function (res) {
+        S.profil = res;
+        store('cukur_last_wa', waTampil(res.wa));
+        if (res.baru) viewForm(); else viewHome();
+      }).catch(function (err) {
+        busy(btn, false);
+        toast(err.message, true);
+      });
+    };
+  }
+
+  /* ---------- 2. Beranda pelanggan lama ---------- */
+
+  function viewHome() {
+    var p = S.profil;
+    S.filter = S.filter || 'semua';
+    app.innerHTML =
+      '<div class="backbar"><button class="btn btn-ghost btn-sm" id="b-ganti">' + ICON.back + 'Ganti nomor</button>' +
+        '<span class="mono small muted">' + esc(waTampil(p.wa)) + '</span></div>' +
+      '<h1>Halo, ' + esc(p.nama || 'kamu') + '.</h1>' +
+      '<p class="lead">Mau cukur lagi? Langsung order, atau cek status pesanan kamu di bawah.</p>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:22px" id="b-order">' + ICON.plus + 'Order cukur baru</button>' +
+      '<div class="sec">' +
+        '<div class="sec-head"><span class="sec-title">Riwayat order</span><span class="mono small muted">' + p.riwayat.length + '</span></div>' +
+        '<div class="chips" id="chips">' +
+          chip('semua', 'Semua') + chip('belum_lunas', 'Belum lunas') + chip('belum_cukur', 'Nunggu giliran') + chip('sudah_cukur', 'Sudah dicukur') +
+        '</div>' +
+        '<div class="list" id="riwayat" style="margin-top:14px"></div>' +
+      '</div>';
+
+    $('#b-ganti').onclick = function () { S.profil = null; viewWa(''); scrollTop(); };
+    $('#b-order').onclick = function () { viewForm(); };
+    $('#chips').onclick = function (e) {
+      var c = e.target.closest('[data-f]');
+      if (!c) return;
+      S.filter = c.dataset.f;
+      $$('.chip', $('#chips')).forEach(function (x) { x.classList.toggle('on', x === c); });
+      renderRiwayat();
+    };
+    renderRiwayat();
+    scrollTop();
+  }
+
+  function chip(key, label) {
+    return '<button type="button" class="chip' + (S.filter === key ? ' on' : '') + '" data-f="' + key + '">' + label + '</button>';
+  }
+
+  function renderRiwayat() {
+    var rows = S.profil.riwayat.filter(function (t) {
+      if (S.filter === 'belum_lunas') return t.status_bayar === 'BELUM';
+      if (S.filter === 'belum_cukur') return t.status_cukur !== 'SUDAH' && t.status_bayar !== 'BATAL';
+      if (S.filter === 'sudah_cukur') return t.status_cukur === 'SUDAH';
+      return true;
+    });
+    var box = $('#riwayat');
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty">Belum ada order di kategori ini.</div>';
+      return;
+    }
+    box.innerHTML = rows.map(ticketHtml).join('');
+    box.onclick = function (e) {
+      var b = e.target.closest('[data-bukti]');
+      if (b) showPhoto(b.dataset.bukti, 'Bukti cukur ' + b.dataset.no);
+    };
+  }
+
+  function ticketHtml(t) {
+    var jadwal = esc(t.periode) + (t.periode_tanggal && t.periode_tanggal[0] ? '<br><span class="muted small">' + esc(rentangTgl(t.periode_tanggal[0], t.periode_tanggal[1])) + '</span>' : '');
+    var aksi;
+    if (t.bukti_id) {
+      aksi = '<button class="btn btn-sm" data-bukti="' + esc(t.bukti_id) + '" data-no="' + esc(t.id) + '">' + ICON.photo + 'Lihat bukti</button>';
+    } else if (t.status_bayar === 'BATAL') {
+      aksi = '<span class="small muted">Order dibatalkan</span>';
+    } else if (t.status_cukur === 'SUDAH') {
+      aksi = '<span class="small muted">Sudah dicukur ' + esc(tgl(t.tanggal_cukur, { noYear: true })) + '</span>';
+    } else {
+      aksi = '<span class="small muted">Nunggu giliran</span>';
+    }
+    return '<article class="ticket">' +
+      '<div class="ticket-head"><div><div class="ticket-no">' + esc(t.id) + '</div>' +
+        '<div class="small muted" style="margin-top:4px">Order ' + esc(tglJam(t.tanggal_order)) + '</div></div>' +
+        '<div class="stack" style="text-align:right">' + tagBayar(t.status_bayar) + '<div style="margin-top:6px">' + tagCukur(t.status_cukur) + '</div></div></div>' +
+      '<div class="ticket-cut"></div>' +
+      '<div class="ticket-body"><dl class="kv">' +
+        '<dt>Basecamp</dt><dd>' + esc(t.basecamp) + '</dd>' +
+        '<dt>Jadwal</dt><dd>' + jadwal + '</dd>' +
+        '<dt>Paket</dt><dd>' + esc(t.paket_nama) + '</dd>' +
+      '</dl></div>' +
+      '<div class="ticket-foot"><span class="price">' + rupiah(t.harga) + '</span>' + aksi + '</div>' +
+    '</article>';
+  }
+
+  /* ---------- 3. Form order ---------- */
+
+  function viewForm() {
+    var p = S.profil, k = S.katalog;
+    var bcAwal = p.basecamp_terakhir && k.basecamp.some(function (b) { return b.id === p.basecamp_terakhir; }) ? p.basecamp_terakhir : '';
+    S.form = { nama: p.nama || '', basecamp_id: bcAwal, periode_id: '', paket_id: '' };
+
+    if (!k.basecamp.length || !k.periode.length || !k.paket.length) {
+      app.innerHTML = backbar() +
+        '<h2>Belum bisa order</h2>' +
+        '<p class="lead">Lagi nggak ada jadwal cukur yang buka. Coba cek lagi nanti ya, atau tanya admin lewat WA.</p>';
+      bindBack();
+      return;
+    }
+
+    app.innerHTML = backbar() +
+      '<h1>Order cukur</h1>' +
+      (p.baru ? '<p class="lead">Nomor ini belum pernah order. Yuk, langsung pilih jadwal cukurnya.</p>' : '') +
+      '<form id="f-order" novalidate>' +
+        '<div class="sec"><div class="sec-head"><span class="sec-no">01</span><span class="sec-title">Data kamu</span></div>' +
+          '<div class="stack">' +
+            '<label class="field"><span class="label">Nama</span><input class="input" id="in-nama" autocomplete="name" maxlength="60" placeholder="Nama panggilan juga boleh" value="' + esc(S.form.nama) + '"></label>' +
+            '<label class="field"><span class="label">Nomor WhatsApp</span><input class="input mono" readonly value="' + esc(waTampil(p.wa)) + '"></label>' +
+          '</div></div>' +
+        '<div class="sec"><div class="sec-head"><span class="sec-no">02</span><span class="sec-title">Basecamp</span></div><div id="o-bc"></div></div>' +
+        '<div class="sec"><div class="sec-head"><span class="sec-no">03</span><span class="sec-title">Jadwal cukur</span></div><div id="o-pr"></div></div>' +
+        '<div class="sec"><div class="sec-head"><span class="sec-no">04</span><span class="sec-title">Paket</span></div><div id="o-pk"></div></div>' +
+      '</form>' +
+      '<div class="sumbar"><div class="c-wrap"><div class="sum-txt"><div class="price" id="sum-harga">Rp0</div><div class="sum-paket" id="sum-paket">Belum pilih paket</div></div>' +
+        '<button class="btn btn-accent" id="btn-kirim" type="button">Kirim pesanan</button></div></div>';
+
+    bindBack();
+    renderBasecamp();
+    renderPeriode();
+    renderPaket();
+    $('#in-nama').oninput = function () { S.form.nama = this.value; };
+    $('#btn-kirim').onclick = kirimOrder;
+    scrollTop();
+  }
+
+  function backbar() {
+    return '<div class="backbar"><button class="btn btn-ghost btn-sm" id="b-back">' + ICON.back + 'Kembali</button></div>';
+  }
+  function bindBack() {
+    $('#b-back').onclick = function () {
+      if (S.profil && !S.profil.baru) viewHome(); else viewWa(waTampil(S.profil ? S.profil.wa : ''));
+      scrollTop();
+    };
+  }
+
+  function optHtml(name, value, checked, title, sub, right, off) {
+    return '<label class="opt' + (checked ? ' is-on' : '') + (off ? ' is-off' : '') + '">' +
+      '<input type="radio" name="' + name + '" value="' + esc(value) + '"' + (checked ? ' checked' : '') + (off ? ' disabled' : '') + '>' +
+      '<span class="box"></span>' +
+      '<span class="opt-body"><span class="opt-title">' + esc(title) + '</span>' + (sub ? '<span class="opt-sub" style="display:block">' + sub + '</span>' : '') + '</span>' +
+      (right ? '<span class="opt-price">' + right + '</span>' : '') +
+    '</label>';
+  }
+
+  function bindOpts(box, key, after) {
+    box.onchange = function (e) {
+      if (!e.target.name) return;
+      S.form[key] = e.target.value;
+      $$('.opt', box).forEach(function (o) { o.classList.toggle('is-on', o.querySelector('input').checked); });
+      if (after) after();
+    };
+  }
+
+  function renderBasecamp() {
+    var box = $('#o-bc');
+    box.innerHTML = '<div class="opts">' + S.katalog.basecamp.map(function (b) {
+      return optHtml('bc', b.id, S.form.basecamp_id === b.id, b.nama, b.alamat ? esc(b.alamat) : '');
+    }).join('') + '</div>';
+    bindOpts(box, 'basecamp_id', function () { renderPeriode(); });
+  }
+
+  function periodeUntuk(bcId) {
+    return S.katalog.periode.filter(function (p) {
+      return !p.basecamp_ids.length || p.basecamp_ids.indexOf(bcId) >= 0;
+    });
+  }
+
+  function renderPeriode() {
+    var box = $('#o-pr');
+    if (!S.form.basecamp_id) {
+      box.innerHTML = '<div class="empty">Pilih basecamp dulu, nanti jadwalnya muncul di sini.</div>';
+      return;
+    }
+    var list = periodeUntuk(S.form.basecamp_id);
+    if (!list.some(function (p) { return p.id === S.form.periode_id && !p.penuh; })) S.form.periode_id = '';
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">Belum ada jadwal untuk basecamp ini.</div>';
+      return;
+    }
+    box.innerHTML = '<div class="opts">' + list.map(function (p) {
+      var sub = esc(rentangTgl(p.tanggal_mulai, p.tanggal_selesai)) + (p.hari_cukur ? '<br>' + esc(p.hari_cukur) : '');
+      var right = p.penuh ? '<span class="tag tag-off">penuh</span>' : (p.sisa !== null && p.sisa <= 10 ? '<span class="tag tag-accent">sisa ' + p.sisa + '</span>' : '');
+      return optHtml('pr', p.id, S.form.periode_id === p.id, p.nama, sub, right, p.penuh);
+    }).join('') + '</div>';
+    bindOpts(box, 'periode_id');
+  }
+
+  function renderPaket() {
+    var box = $('#o-pk');
+    box.innerHTML = '<div class="opts">' + S.katalog.paket.map(function (k) {
+      var sub = esc(k.deskripsi || '') + (k.durasi_menit ? (k.deskripsi ? ' ' : '') + '<span class="mono">±' + k.durasi_menit + ' mnt</span>' : '');
+      return optHtml('pk', k.id, S.form.paket_id === k.id, k.nama, sub, rupiah(k.harga));
+    }).join('') + '</div>';
+    bindOpts(box, 'paket_id', updateSum);
+    updateSum();
+  }
+
+  function updateSum() {
+    var pk = S.katalog.paket.filter(function (k) { return k.id === S.form.paket_id; })[0];
+    $('#sum-harga').textContent = rupiah(pk ? pk.harga : 0);
+    $('#sum-paket').textContent = pk ? pk.nama : 'Belum pilih paket';
+  }
+
+  function kirimOrder() {
+    var f = S.form;
+    f.nama = $('#in-nama').value.trim();
+    if (f.nama.length < 2) { toast('Namanya diisi dulu ya.', true); $('#in-nama').focus(); return; }
+    if (!f.basecamp_id) { toast('Pilih basecamp dulu.', true); return; }
+    if (!f.periode_id) { toast('Pilih jadwal cukurnya dulu.', true); return; }
+    if (!f.paket_id) { toast('Pilih paketnya dulu.', true); return; }
+    var btn = $('#btn-kirim');
+    busy(btn, true);
+    gas('apiCustomer', 'order', {
+      wa: S.profil.wa, nama: f.nama, basecamp_id: f.basecamp_id, periode_id: f.periode_id, paket_id: f.paket_id
+    }).then(function (res) {
+      viewDone(res.trx);
+    }).catch(function (err) {
+      busy(btn, false);
+      toast(err.message, true);
+      // Katalog mungkin sudah berubah (kuota penuh / periode ditutup). Muat ulang diam-diam.
+      gas('apiCustomer', 'init').then(function (k) { S.katalog = k; renderPeriode(); }).catch(function () {});
+    });
+  }
+
+  /* ---------- 4. Konfirmasi ---------- */
+
+  function viewDone(t) {
+    var info = S.katalog.settings.info_bayar;
+    app.innerHTML =
+      '<p class="label" style="color:var(--ok)">Pesanan masuk</p>' +
+      '<h1 style="margin-top:8px">Sip, tinggal bayar.</h1>' +
+      '<p class="lead">Rincian pesanan juga kami kirim ke WhatsApp kamu.</p>' +
+      '<div style="margin-top:24px">' + ticketHtml(t) + '</div>' +
+      (info ? '<div class="sec"><div class="sec-head"><span class="sec-title">Cara bayar</span></div><div class="notice pre">' + esc(info) + '</div></div>' : '') +
+      '<div class="sec stack"><button class="btn btn-primary btn-block" id="b-riwayat">Lihat riwayat order</button></div>';
+    $('#b-riwayat').onclick = function () {
+      var btn = this;
+      busy(btn, true);
+      gas('apiCustomer', 'cekWa', { wa: S.profil.wa, sid: SID }).then(function (res) {
+        S.profil = res;
+        S.filter = 'semua';
+        viewHome();
+      }).catch(function (err) { busy(btn, false); toast(err.message, true); });
+    };
+    scrollTop();
+  }
+
+  /* ---------- Mulai ---------- */
+
+  function start() {
+    gas('apiCustomer', 'init').then(function (k) {
+      S.katalog = k;
+      viewWa(store('cukur_last_wa') || '');
+    }).catch(function (err) {
+      renderError(err.message, function () { app.innerHTML = '<div class="skel" style="height:40px"></div>'; start(); });
+    });
+  }
+  start();
+</script>
